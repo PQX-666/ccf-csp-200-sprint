@@ -1,0 +1,1799 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CCF CSP 200分 · 10小时极速冲刺系统</title>
+<style>
+:root {
+  --bg: #f4f6fb;
+  --surface: #ffffff;
+  --surface-2: #f8fafc;
+  --border: #e2e8f0;
+  --text: #0f172a;
+  --text-muted: #475569;
+  --text-light: #64748b;
+  --primary: #2563eb;
+  --primary-soft: #eff6ff;
+  --primary-hover: #1d4ed8;
+  --green: #059669;
+  --green-soft: #ecfdf5;
+  --amber: #d97706;
+  --amber-soft: #fffbeb;
+  --red: #dc2626;
+  --red-soft: #fef2f2;
+  --purple: #7c3aed;
+  --purple-soft: #f5f3ff;
+  --code-bg: #0f172a;
+  --code-text: #e2e8f0;
+  --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+  --shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.12);
+  --radius: 12px;
+}
+
+body.dark {
+  --bg: #0b1120;
+  --surface: #111827;
+  --surface-2: #1e293b;
+  --border: #334155;
+  --text: #f1f5f9;
+  --text-muted: #cbd5e1;
+  --text-light: #94a3b8;
+  --primary: #3b82f6;
+  --primary-soft: rgba(59, 130, 246, 0.16);
+  --primary-hover: #60a5fa;
+  --green: #10b981;
+  --green-soft: rgba(16, 185, 129, 0.15);
+  --amber: #f59e0b;
+  --amber-soft: rgba(245, 158, 11, 0.15);
+  --red: #f87171;
+  --red-soft: rgba(239, 68, 68, 0.15);
+  --purple: #a78bfa;
+  --purple-soft: rgba(167, 139, 250, 0.15);
+  --code-bg: #020617;
+  --code-text: #e2e8f0;
+  --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  min-height: 100vh;
+}
+code, pre, .mono {
+  font-family: "Cascadia Code", "JetBrains Mono", Consolas, "Courier New", monospace;
+}
+
+/* Top Sticky Command Bar */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  padding: 10px 20px;
+}
+.topbar-inner {
+  max-width: 1400px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.brand-logo {
+  width: 36px; height: 36px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #2563eb, #7c3aed);
+  color: #fff;
+  font-weight: 800;
+  font-size: 15px;
+  display: flex; align-items: center; justify-content: center;
+}
+.brand-title { font-weight: 800; font-size: 16px; letter-spacing: -0.2px; }
+.brand-sub { font-size: 12px; color: var(--text-light); }
+
+.timers-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.timer-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  padding: 6px 12px;
+  border-radius: 10px;
+}
+.timer-box.urgent { border-color: var(--red); background: var(--red-soft); }
+.timer-label { font-size: 11px; color: var(--text-light); font-weight: 600; }
+.timer-val { font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; min-width: 72px; }
+.pomo-val { min-width: 48px; color: var(--primary); }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  user-select: none;
+}
+.btn:hover { border-color: var(--primary); color: var(--primary); }
+.btn-sm { padding: 4px 8px; font-size: 12px; border-radius: 6px; }
+.btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+.btn-primary:hover { background: var(--primary-hover); color: #fff; }
+.btn-green { background: var(--green); color: #fff; border-color: var(--green); }
+.btn-green:hover { opacity: 0.92; color: #fff; }
+.btn-amber { background: var(--amber); color: #fff; border-color: var(--amber); }
+.btn-amber:hover { opacity: 0.92; color: #fff; }
+.btn-red { background: var(--red); color: #fff; border-color: var(--red); }
+
+.score-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--green-soft);
+  color: var(--green);
+  border: 1px solid rgba(5, 150, 105, 0.25);
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* Navigation Tabs */
+.nav-wrap {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0 20px;
+}
+.nav-tabs {
+  max-width: 1400px;
+  margin: 0 auto;
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+}
+.nav-tab {
+  padding: 12px 16px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-muted);
+  border: none;
+  background: transparent;
+  border-bottom: 3px solid transparent;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s;
+}
+.nav-tab:hover { color: var(--primary); }
+.nav-tab.active {
+  color: var(--primary);
+  border-bottom-color: var(--primary);
+}
+
+/* Main Container */
+.main {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 20px;
+}
+.tab-panel { display: none; }
+.tab-panel.active { display: block; animation: fadeIn 0.2s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+/* Cards & Grid */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  box-shadow: var(--shadow);
+  margin-bottom: 18px;
+}
+.card-title {
+  font-size: 17px;
+  font-weight: 800;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 960px) {
+  .grid-2, .grid-3 { grid-template-columns: 1fr; }
+}
+
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.badge-blue { background: var(--primary-soft); color: var(--primary); }
+.badge-green { background: var(--green-soft); color: var(--green); }
+.badge-amber { background: var(--amber-soft); color: var(--amber); }
+.badge-red { background: var(--red-soft); color: var(--red); }
+.badge-purple { background: var(--purple-soft); color: var(--purple); }
+
+/* Hero Callout */
+.hero {
+  background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 55%, #6d28d9 100%);
+  color: #fff;
+  border-radius: 14px;
+  padding: 24px 28px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow-lg);
+}
+.hero h1 { font-size: 22px; margin-bottom: 8px; }
+.hero p { opacity: 0.93; font-size: 14px; max-width: 900px; }
+
+/* Pillar Cards */
+.pillar {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px;
+}
+.pillar h3 { font-size: 15px; margin-bottom: 6px; color: var(--primary); }
+.pillar p { font-size: 13.5px; color: var(--text-muted); }
+
+/* Flow Steps */
+.flow-steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+@media (max-width: 900px) { .flow-steps { grid-template-columns: 1fr; } }
+.flow-step {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-top: 4px solid var(--primary);
+  border-radius: 10px;
+  padding: 14px;
+}
+.flow-step .step-num { font-size: 12px; font-weight: 800; color: var(--primary); margin-bottom: 4px; }
+.flow-step h4 { font-size: 15px; margin-bottom: 6px; }
+.flow-step p { font-size: 13px; color: var(--text-muted); }
+
+/* Tables */
+.data-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.data-table th, .data-table td {
+  text-align: left;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+.data-table th { background: var(--surface-2); font-weight: 700; color: var(--text-muted); }
+
+/* Stage Timeline */
+.stage-card {
+  border: 1px solid var(--border);
+  border-left: 5px solid var(--primary);
+  border-radius: 10px;
+  padding: 16px;
+  margin-bottom: 12px;
+  background: var(--surface-2);
+}
+.stage-card.done { border-left-color: var(--green); opacity: 0.92; }
+.stage-head {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+  margin-bottom: 8px;
+}
+.stage-check-list { list-style: none; margin: 10px 0; }
+.stage-check-list li {
+  display: flex; align-items: flex-start; gap: 8px; padding: 4px 0; font-size: 13.5px;
+}
+.stage-check-list input[type="checkbox"] { margin-top: 4px; width: 16px; height: 16px; cursor: pointer; }
+.coach-note {
+  background: var(--amber-soft);
+  color: var(--amber);
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  margin-top: 8px;
+}
+
+/* Code Blocks + C++ Syntax Highlighting */
+.code-wrap {
+  position: relative;
+  background: var(--code-bg);
+  color: var(--code-text);
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid #1e293b;
+  margin: 10px 0;
+}
+.code-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 14px;
+  background: #1e293b;
+  font-size: 12px;
+  color: #94a3b8;
+}
+.code-pre {
+  padding: 14px 16px;
+  overflow-x: auto;
+  font-size: 13.5px;
+  line-height: 1.65;
+  tab-size: 4;
+}
+.tok-com { color: #6ee7b7; font-style: italic; }
+.tok-str { color: #fde047; }
+.tok-pre { color: #c084fc; font-weight: 600; }
+.tok-kw  { color: #60a5fa; font-weight: 700; }
+.tok-ty  { color: #38bdf8; font-weight: 600; }
+.tok-num { color: #fb923c; }
+
+/* Problem Bank Split Layout */
+.bank-layout {
+  display: grid;
+  grid-template-columns: 340px minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+@media (max-width: 1024px) {
+  .bank-layout { grid-template-columns: 1fr; }
+}
+.bank-sidebar {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+  position: sticky;
+  top: 76px;
+  max-height: calc(100vh - 96px);
+  display: flex;
+  flex-direction: column;
+}
+.filter-row {
+  display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px;
+}
+.chip {
+  padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+  border: 1px solid var(--border); background: var(--surface-2); color: var(--text-muted);
+  cursor: pointer;
+}
+.chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+.search-input {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 13px;
+  margin-bottom: 10px;
+}
+.prob-list {
+  overflow-y: auto;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-right: 4px;
+}
+.prob-item {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  cursor: pointer;
+  background: var(--surface-2);
+  transition: all 0.15s;
+}
+.prob-item:hover { border-color: var(--primary); }
+.prob-item.active {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+.prob-item-top {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  font-size: 12px; margin-bottom: 3px;
+}
+.prob-item-title { font-weight: 700; font-size: 14px; }
+.prob-item-sub { font-size: 11.5px; color: var(--text-light); margin-top: 2px; }
+
+/* Problem Detail Sections */
+.section-box {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin: 12px 0;
+  background: var(--surface-2);
+}
+.section-box.reflex-box {
+  background: var(--purple-soft);
+  border-color: rgba(124, 58, 237, 0.3);
+}
+.section-box.brute-box {
+  background: var(--amber-soft);
+  border-color: rgba(217, 119, 6, 0.3);
+}
+.section-box.pitfall-box {
+  background: var(--red-soft);
+  border-color: rgba(220, 38, 38, 0.25);
+}
+.section-label {
+  font-size: 13px;
+  font-weight: 800;
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.pre-plain {
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: 13.5px;
+  line-height: 1.65;
+}
+.io-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 8px;
+}
+@media (max-width: 720px) { .io-grid { grid-template-columns: 1fr; } }
+.io-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+.io-box pre {
+  font-size: 13px; white-space: pre-wrap; margin-top: 4px;
+}
+.status-group {
+  display: inline-flex; gap: 6px; flex-wrap: wrap;
+}
+.status-btn {
+  padding: 5px 10px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--text-muted); font-size: 12.5px; font-weight: 700; cursor: pointer;
+}
+.status-btn.s-todo.active { background: #64748b; color: #fff; border-color: #64748b; }
+.status-btn.s-brute.active { background: var(--amber); color: #fff; border-color: var(--amber); }
+.status-btn.s-ac.active { background: var(--green); color: #fff; border-color: var(--green); }
+
+.note-area {
+  width: 100%;
+  min-height: 76px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 13.5px;
+  resize: vertical;
+}
+
+/* Flashcard Trainer */
+.flash-arena {
+  max-width: 820px;
+  margin: 0 auto;
+}
+.flash-card {
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: var(--shadow-lg);
+}
+.flash-timer-bar {
+  height: 8px;
+  background: var(--surface-2);
+  border-radius: 999px;
+  overflow: hidden;
+  margin: 12px 0 18px;
+}
+.flash-timer-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--green), var(--amber), var(--red));
+  transition: width 0.25s linear;
+}
+.flash-option {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 12px 16px;
+  margin-bottom: 10px;
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.flash-option:hover:not(:disabled) { border-color: var(--primary); background: var(--primary-soft); }
+.flash-option.correct { border-color: var(--green); background: var(--green-soft); color: var(--green); }
+.flash-option.wrong { border-color: var(--red); background: var(--red-soft); color: var(--red); }
+
+/* Progress Bar */
+.prog-track {
+  height: 10px;
+  background: var(--border);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.prog-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--primary), var(--green));
+  transition: width 0.3s ease;
+}
+
+/* Modal */
+.modal-mask {
+  display: none;
+  position: fixed; inset: 0; z-index: 999;
+  background: rgba(15, 23, 42, 0.6);
+  align-items: center; justify-content: center;
+  padding: 16px;
+}
+.modal-mask.open { display: flex; }
+.modal-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  max-width: 640px;
+  width: 100%;
+  padding: 22px;
+  box-shadow: var(--shadow-lg);
+}
+.toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 1000;
+  background: #0f172a;
+  color: #fff;
+  padding: 10px 18px;
+  border-radius: 10px;
+  font-size: 13.5px;
+  font-weight: 600;
+  box-shadow: var(--shadow-lg);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(10px);
+  transition: all 0.2s ease;
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<!-- Sticky Top Command Bar -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-logo">200</div>
+      <div>
+        <div class="brand-title">CCF CSP 200分 · 10小时极速冲刺系统</div>
+        <div class="brand-sub">6道高频T1 + 14道核心T2 · 极简平铺C++ · 条件反射训练</div>
+      </div>
+    </div>
+
+    <div class="timers-wrap">
+      <div class="timer-box" id="totalTimerBox">
+        <div>
+          <div class="timer-label">10小时总倒计时</div>
+          <div class="timer-val mono" id="totalTimerDisplay">10:00:00</div>
+        </div>
+        <button class="btn btn-sm btn-primary" id="totalStartBtn" onclick="toggleTotalTimer()">▶ 开始</button>
+        <button class="btn btn-sm" onclick="resetTotalTimer()" title="重置10小时">↺</button>
+      </div>
+
+      <div class="timer-box" id="pomoTimerBox">
+        <div>
+          <div class="timer-label" id="pomoLabel">单题限时</div>
+          <div class="timer-val pomo-val mono" id="pomoDisplay">25:00</div>
+        </div>
+        <button class="btn btn-sm btn-amber" id="pomoStartBtn" onclick="togglePomo()">▶</button>
+        <button class="btn btn-sm" onclick="setPomo(15, '写暴力限时')">15m</button>
+        <button class="btn btn-sm" onclick="setPomo(25, '单题攻克')">25m</button>
+      </div>
+
+      <div class="score-pill" id="topScorePill">已掌握 0/20 · 预估 0/200分</div>
+      <button class="btn btn-sm btn-green" onclick="openReportModal()">📋 汇报给教练</button>
+      <button class="btn btn-sm" id="themeBtn" onclick="toggleTheme()" title="切换护眼深色模式">🌙</button>
+    </div>
+  </div>
+</header>
+
+<!-- Navigation Tabs -->
+<nav class="nav-wrap">
+  <div class="nav-tabs" id="navTabs">
+    <button class="nav-tab active" data-tab="principle" onclick="switchTab('principle')">🧠 第一性原理 & 10h路线</button>
+    <button class="nav-tab" data-tab="reflex" onclick="switchTab('reflex')">⚡ 条件反射实验室</button>
+    <button class="nav-tab" data-tab="bank" onclick="switchTab('bank')">📚 20题完整真题库</button>
+    <button class="nav-tab" data-tab="topics" onclick="switchTab('topics')">🎯 分考点专项突破</button>
+    <button class="nav-tab" data-tab="templates" onclick="switchTab('templates')">🧰 C++急救语法 & 万能模板</button>
+    <button class="nav-tab" data-tab="coach" onclick="switchTab('coach')">⏱ 督促复盘中心</button>
+  </div>
+</nav>
+
+<main class="main">
+  <!-- TAB 1: FIRST PRINCIPLES & 10H ROADMAP -->
+  <section class="tab-panel active" id="tab-principle">
+    <div class="hero">
+      <h1>第一性原理：拿下 CCF CSP 200 分，本质只需要 3 种原子能力</h1>
+      <p>别被「算法竞赛」四个字吓住！CCF T1 + T2 不考红黑树、不考网络流、不考复杂图论。把一切花哨外衣剥干净，你这 10 小时只练下面 3 件最底层的本事——练透就稳拿 200 分！</p>
+    </div>
+
+    <div class="grid-3" style="margin-bottom:18px;">
+      <div class="pillar">
+        <h3>① 精确翻译力（稳拿 T1 = 100 分）</h3>
+        <p>T1 的本质是<strong>“中文规则 → 循环 + if + 数组”</strong>的逐字翻译。零算法门槛，唯一丢分原因只有 4 个：<strong>爆 int、负数边界、下标差 1、读题漏条件</strong>。用样例在纸上手算一遍再敲代码，就能稳稳锁死前 100 分！</p>
+      </div>
+      <div class="pillar">
+        <h3>② 复杂度嗅觉（30 秒区分暴力 vs 满分）</h3>
+        <p>牢记计算机的物理底线：<strong>C++ 1 秒大约能执行 10^8 次简单循环</strong>！拿到题先盯数据范围：<code>n &lt;= 1000</code> 放心写双重循环；一旦看到 <code>n &lt;= 10^5</code>，双重循环必超时，必须降到 <code>O(n)</code> 或 <code>O(n log n)</code>！</p>
+      </div>
+      <div class="pillar">
+        <h3>③ 消除重复计算（T2 满分的唯一秘密）</h3>
+        <p>不管考点叫前缀和、差分、二分、值域桶、矩阵换序还是循环节，从第一性原理看它们全都在干同一件事：<strong>找出暴力代码里哪一层循环在傻傻地重复算同一件事，把它提前算好 / 反过来算 / 合并同类项！</strong></p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>🧭 考场标准化 4 步审题流水线（拿到任何题，无脑照这 4 步走！）</span>
+        <span class="badge badge-blue">固定肌肉记忆</span>
+      </div>
+      <div class="flow-steps">
+        <div class="flow-step">
+          <div class="step-num">STEP 1 · 前 60 秒</div>
+          <h4>跳过故事，直奔输入输出 + 数据范围</h4>
+          <p>CCF 爱套长故事！直接先看“输入什么、输出什么、<code>n, m, k</code> 和数值范围有多大”，圈出 <strong>70% 部分分档位</strong> 和 <strong>有没有特殊限制（如转置 &lt;= 100）</strong>。</p>
+        </div>
+        <div class="flow-step">
+          <div class="step-num">STEP 2 · 第 2 分钟</div>
+          <h4>先锁定“暴力保底分”</h4>
+          <p>套 1 秒 <code>10^8</code> 法则：T1 直接全模拟；T2 先想最笨的暴力能不能拿 60~80 分。<strong>考场前 20 分钟先把 T2 暴力提交拿到手</strong>，心态稳如泰山！</p>
+        </div>
+        <div class="flow-step">
+          <div class="step-num">STEP 3 · 第 3~5 分钟</div>
+          <h4>触发条件反射，定位瓶颈</h4>
+          <p>盯着暴力代码最慢的那层循环，问 4 句话：① 能前缀和/差分吗？② 问“最大值最小”能二分吗？③ 数值/字符种类很少能开桶或找循环节吗？④ 矩阵能换乘法顺序吗？</p>
+        </div>
+        <div class="flow-step">
+          <div class="step-num">STEP 4 · 动笔写代码</div>
+          <h4>样例手算 → 平铺 main() → 边界自测</h4>
+          <p>全写在 <code>main()</code> 里，开全局数组 + <code>long long</code> + 读写加速。过完官方样例后，自己手造 2 组极端数据（<code>n=1</code>、全 0、负数、最大值），确认无误立刻提交！</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>📏 数据范围 → 允许复杂度速查表（看到 n 的大小，大脑瞬间出结论）</span>
+        <span class="badge badge-purple">第一性原理铁律</span>
+      </div>
+      <table class="data-table" id="complexityTable"></table>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>🗺️ 10 小时 5 阶段作战路线图（边学边勾选，每阶段结束回来找我抽查！）</span>
+        <button class="btn btn-sm btn-primary" onclick="startSprintNow()">🔥 立刻开始第 1 阶段计时</button>
+      </div>
+      <div id="stagesContainer"></div>
+    </div>
+  </section>
+
+  <!-- TAB 2: REFLEX LAB -->
+  <section class="tab-panel" id="tab-reflex">
+    <div class="card" style="padding:14px 20px;">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
+        <div>
+          <strong style="font-size:16px;">⚡ 条件反射实验室</strong>
+          <span style="font-size:13px;color:var(--text-light);margin-left:8px;">训练看到题目 30 秒内大脑直接跳出考点 + 代码骨架</span>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-primary" id="reflexModeDrillBtn" onclick="setReflexMode('drill')">🎯 30秒盲测闪卡 (26张)</button>
+          <button class="btn" id="reflexModeTableBtn" onclick="setReflexMode('table')">📡 12条黄金反射雷达</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mode A: 30s Blind Drill -->
+    <div id="reflexDrillView" class="flash-arena">
+      <div class="card" style="padding:14px 18px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <button class="chip active" id="fcFilterAll" onclick="setFcFilter('all')">全部 26 张</button>
+          <button class="chip" id="fcFilterWeak" onclick="setFcFilter('weak')">只练反应慢/未掌握</button>
+          <button class="btn btn-sm" onclick="shuffleFlashcards()">🔀 打乱顺序</button>
+        </div>
+        <div style="font-size:13px;font-weight:700;" id="fcStatsText">秒反应：0 / 26</div>
+      </div>
+      <div id="flashCardContainer"></div>
+    </div>
+
+    <!-- Mode B: 12 Trigger Radar -->
+    <div id="reflexTableView" style="display:none;">
+      <div class="card">
+        <div class="card-title">
+          <span>📡 12 条 CCF T2 黄金条件反射触发器（背熟这 12 行，考场看题如看明牌）</span>
+          <span class="badge badge-green">覆盖近 5 年 95% 考点</span>
+        </div>
+        <div id="reflexRadarList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: FULL 20 PROBLEM BANK -->
+  <section class="tab-panel" id="tab-bank">
+    <div class="bank-layout">
+      <aside class="bank-sidebar">
+        <input class="search-input" id="probSearch" type="text" placeholder="搜题名、考点、年份（如：前缀和、2024）..." oninput="renderProbList()" />
+        <div class="filter-row" id="probFilterRow">
+          <button class="chip active" data-f="all" onclick="setProbFilter('all')">全部(20)</button>
+          <button class="chip" data-f="T1" onclick="setProbFilter('T1')">T1(6)</button>
+          <button class="chip" data-f="T2" onclick="setProbFilter('T2')">T2(14)</button>
+          <button class="chip" data-f="todo" onclick="setProbFilter('todo')">未完成</button>
+          <button class="chip" data-f="brute" onclick="setProbFilter('brute')">仅会暴力</button>
+          <button class="chip" data-f="ac" onclick="setProbFilter('ac')">已拿下</button>
+        </div>
+        <div class="prob-list" id="probList"></div>
+      </aside>
+      <div id="probDetail"></div>
+    </div>
+  </section>
+
+  <!-- TAB 4: TOPIC DRILL -->
+  <section class="tab-panel" id="tab-topics">
+    <div class="card">
+      <div class="card-title">
+        <span>🎯 分考点专项突破（7 大模块集中打穿，同一类题连刷 2~3 道瞬间形成肌肉记忆）</span>
+      </div>
+      <p style="font-size:13.5px;color:var(--text-muted);">建议顺序：先打穿「T1-基础与避坑」，再连刷「前缀和」→「差分」→「二分贪心」（这 3 个模块占了 T2 一半以上真题！），最后补齐其余 3 个模块。</p>
+    </div>
+    <div id="topicsContainer"></div>
+  </section>
+
+  <!-- TAB 5: C++ GRAMMAR & TEMPLATES -->
+  <section class="tab-panel" id="tab-templates">
+    <div class="card">
+      <div class="card-title">
+        <span>🚑 C++ 考前急救语法卡（3 分钟扫盲 map / set / pair+sort / 读写坑，绝不讲指针！）</span>
+        <span class="badge badge-amber">零基础友好</span>
+      </div>
+      <div class="grid-2" id="grammarContainer"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>🧩 考场 8 大极简满分代码骨架（全部平铺 main()，睡前默看一遍！）</span>
+        <span class="badge badge-blue">含 2025 完全背包 & 网格 BFS</span>
+      </div>
+      <div class="grid-2" id="templatesContainer"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>🛡️ 考前 10 条保命 CheckList（提交前逐条扫一眼，多捡 30 分！）</span>
+      </div>
+      <ul class="stage-check-list" id="examChecklistEl"></ul>
+    </div>
+  </section>
+
+  <!-- TAB 6: COACH & REVIEW CENTER -->
+  <section class="tab-panel" id="tab-coach">
+    <div class="grid-3" id="coachMetrics"></div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title"><span>🚨 当前最需要优先攻克的薄弱项</span></div>
+        <div id="weakListEl"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">
+          <span>📣 一键生成「阶段汇报」发给教练抽查</span>
+          <button class="btn btn-sm btn-green" onclick="copyReportText()">📋 复制汇报文本</button>
+        </div>
+        <p style="font-size:13px;color:var(--text-muted);margin-bottom:10px;">每学完一个阶段，把下面这段进度粘贴回对话框发给我，我会立刻根据你的薄弱点现场出 3~5 道看题秒判抽查题并催你进下一阶段！</p>
+        <textarea class="note-area mono" id="coachReportPreview" style="min-height:220px;" readonly></textarea>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">
+        <span>⚙️ 数据管理</span>
+      </div>
+      <p style="font-size:13px;color:var(--text-muted);margin-bottom:10px;">你的所有勾选进度、笔记、闪卡掌握记录和倒计时都自动保存在本机浏览器中，关闭网页重新打开不会丢失。</p>
+      <button class="btn btn-sm btn-red" onclick="resetAllProgress()">🗑️ 清空全部学习进度重来</button>
+    </div>
+  </section>
+</main>
+
+<!-- Time-up / Report Modal -->
+<div class="modal-mask" id="modalMask" onclick="if(event.target===this) closeModal()">
+  <div class="modal-box">
+    <div class="card-title">
+      <span id="modalTitle">提示</span>
+      <button class="btn btn-sm" onclick="closeModal()">✕</button>
+    </div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toastEl">已复制！</div>
+
+<script>
+const DATA = {"problems":[{"id":"T1-01","level":"T1","exam":"第29次 (2023-03)","codeId":"202303-1","title":"田地丈量","category":"T1-基础与避坑","tags":["几何交集","边界裁剪","long long"],"difficulty":1,"timeLimitMin":15,"statement":"平面上有 n 块互不重叠的原有矩形田地，第 i 块由左下角 (x1, y1) 和右上角 (x2, y2) 确定（保证 x1 < x2, y1 < y2）。\n顿顿想开垦一块左下角为 (0, 0)、右上角为 (a, b) 的新矩形田地。\n请计算顿顿选定的区域与原来这 n 块田地相交的总面积。","ioFormat":"输入：\n第 1 行：三个正整数 n, a, b。\n接下来 n 行：每行四个整数 x1, y1, x2, y2（注意：坐标可能是负数！）。\n输出：\n一个整数，表示相交的总面积。","constraints":"1 <= n <= 100；1 <= a, b <= 10^4；-10^4 <= x1 < x2 <= 10^4，-10^4 <= y1 < y2 <= 10^4。","sampleIn":"4 10 10\n0 0 5 5\n5 -2 15 3\n8 8 15 15\n-2 10 3 15","sampleOut":"44","sampleNote":"第1块交集 5×5=25；第2块交集 x:[5,10], y:[0,3] -> 5×3=15；第3块交集 x:[8,10], y:[8,10] -> 2×2=4；第4块在边界 y=10 相切面积 0。总和 25+15+4=44。","reflexSignal":"看到「矩形相交面积 / 两个区间重叠长度」","reflexAction":"立刻拆成 x 轴和 y 轴两个独立的一维区间求交：\n重叠宽度 dx = max(0, min(x2, a) - max(x1, 0))\n重叠高度 dy = max(0, min(y2, b) - max(y1, 0))\n面积 = dx * dy，根本不用写十几种 if-else 分类讨论！","analysis":["抓信号：n <= 100 非常小，坐标范围在 ±10^4（有负数！），面积最大可达 10^4 × 10^4 = 10^8，累加最好开 long long。","第一性原理：二维矩形相交 = x 方向一维线段相交 × y 方向一维线段相交。一维线段 [L1, R1] 与 [L2, R2] 的交集就是 [max(L1, L2), min(R1, R2)]。","为什么不会出错：当两线段不相交时，min(R1, R2) - max(L1, L2) 会变成负数，套一层 max(0LL, ...) 直接变成 0，自动处理所有“完全在外面”或“只挨着一条边”的情况！"],"bruteForce":"本题 T1 本身就是 O(n) 直接计算，10 行代码直接 100 分！切忌去写笨重的 if-else 讨论左上角在不在里面，极易漏情况。","pitfalls":["千万别忘了坐标可能是负数，不能假设 x1 >= 0。","max(0LL, ...) 的 0LL 是 long long 类型的 0，防止和 long long 变量比大小时报类型不匹配编译错。"],"cppCode":"#include <iostream>\n#include <algorithm> // 用里面的 min 和 max\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(0);\n\n    int n;\n    long long a, b;\n    cin >> n >> a >> b;\n\n    long long ans = 0; // 面积总和一律开 long long 防溢出\n    for (int i = 0; i < n; i++) {\n        long long x1, y1, x2, y2;\n        cin >> x1 >> y1 >> x2 >> y2;\n\n        // x 方向：[x1, x2] 和 [0, a] 的重叠长度\n        long long dx = min(x2, a) - max(x1, 0LL);\n        // y 方向：[y1, y2] 和 [0, b] 的重叠长度\n        long long dy = min(y2, b) - max(y1, 0LL);\n\n        // 只有两个方向都有正重叠，面积才大于 0\n        if (dx > 0 && dy > 0) {\n            ans += dx * dy;\n        }\n    }\n\n    cout << ans << \"\\n\";\n    return 0;\n}"},{"id":"T1-02","level":"T1","exam":"第30次 (2023-05)","codeId":"202305-1","title":"重复局面","category":"T1-基础与避坑","tags":["字符串拼接","map计数","暴力对比"],"difficulty":1,"timeLimitMin":15,"statement":"国际象棋的每一个局面由一个 8×8 的字符矩阵表示（共 8 行，每行 8 个字符，无空格）。\n给定一盘棋依次出现的 n 个局面，请按顺序输出每一个局面是「第几次」出现。","ioFormat":"输入：\n第 1 行：正整数 n，表示局面个数。\n接下来 8×n 行：每 8 行构成一个局面，每行是一个长度为 8 的字符串。\n输出：\n输出 n 行，第 i 行表示第 i 个局面是第几次出现。","constraints":"1 <= n <= 100。","sampleIn":"3\n********\n******pk\n*****r*p\np*pQ****\n********\n**b*B*PP\n****qP**\n**R***K*\n********\n******pk\n*****r*p\np*pQ****\n*b******\n****B*PP\n****qP**\n**R***K*\n********\n******pk\n*****r*p\np*pQ****\n********\n**b*B*PP\n****qP**\n**R***K*","sampleOut":"1\n1\n2","sampleNote":"第 1 个和第 3 个棋盘 64 个字符完全一样，所以第 3 个局面输出 2。","reflexSignal":"看到「二维小网格整体判重 / 统计某个字符串第几次出现」","reflexAction":"把 8 行拼成一个长字符串 s（用 s += line），直接塞进 map<string, int> 里做 cnt[s]++！\n（考场万一忘了 map 怎么写：因为 n <= 100，把字符串存进 string board[105]，往前暴力扫一遍数有几个相等的也能 100 分！）","analysis":["抓信号：每个局面固定 8 行，整体比较是否完全一致。","第一性原理：不要真的开三维字符数组 char a[105][8][8] 去四重循环比对！把 8 行直接拼成 1 个长度 64 的 string，两个棋盘相等 ⇔ 两个 string 相等（直接 ==）。","工具选择：用 map<string, int> cnt，每读完一个棋盘 s，一句 cnt[s]++ 就完成计数，顺便花 10 秒彻底熟悉 map 的用法。"],"bruteForce":"n 只有 100，即使不用 map，把每个局面拼成 string 存数组 board[i]，每读一个就从 0 到 i 数一遍 board[j] == board[i] 也能稳拿 100 分！下面代码用最简单的 map 写法，仅 15 行。","pitfalls":["拼字符串时每组棋盘记得把 string s 初始化为空串 \"\"，不要把上一局的棋盘接在后面。","读入不含空格，直接用 cin >> line 最安全，不用 getline。"],"cppCode":"#include <iostream>\n#include <string>\n#include <map> // map 就是“下标可以是字符串的数组”\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(0);\n\n    int n;\n    cin >> n;\n\n    // cnt[s] 记录棋盘字符串 s 已经出现过几次，默认初始值为 0\n    map<string, int> cnt;\n\n    for (int i = 0; i < n; i++) {\n        string board = \"\"; // 把 8 行拼成一整串 64 个字符\n        for (int row = 0; row < 8; row++) {\n            string line;\n            cin >> line;\n            board += line;\n        }\n        cnt[board]++;              // 这个局面出现次数 +1\n        cout << cnt[board] << \"\\n\"; // 输出它是第几次出现\n    }\n\n    return 0;\n}"},{"id":"T1-03","level":"T1","exam":"第32次 (2023-12)","codeId":"202312-1","title":"仓库规划","category":"T1-基础与避坑","tags":["多维数组","三重循环","标记变量"],"difficulty":1,"timeLimitMin":15,"statement":"共有 n 个仓库（编号 1 到 n），每个仓库有一个 m 维整数坐标。\n若仓库 j 的「每一维」坐标都严格大于仓库 i 的对应坐标，则 j 可以作为 i 的上级仓库。\n如果有多个仓库满足条件，选「编号最小」的那个；如果没有，则输出 0。\n请依次输出每个仓库的上级仓库编号。","ioFormat":"输入：\n第 1 行：两个正整数 n, m。\n接下来 n 行：第 i 行有 m 个整数，表示仓库 i 的 m 维位置编码（可能为负数）。\n输出：\n共 n 行，第 i 行输出仓库 i 的上级仓库编号（无则输出 0）。","constraints":"1 <= n <= 1000，1 <= m <= 10，坐标值在 [-10^6, 10^6]。","sampleIn":"4 2\n0 0\n-1 -1\n1 2\n0 -1","sampleOut":"3\n1\n0\n3","sampleNote":"仓库1(0,0)严格小于仓库3(1,2) -> 3；仓库2(-1,-1)严格小于仓库1(0,0)和3(1,2)，编号最小选 1；仓库3没有上级 -> 0；仓库4(0,-1)严格小于仓库3(1,2) -> 3（注意1的第1维相等不算严格大于）。","reflexSignal":"看到「找编号最小、且满足全部 m 个维度条件的另一个元素」+ n <= 1000, m <= 10","reflexAction":"算一下复杂度：n × n × m = 1000 × 1000 × 10 = 10^7 << 10^8！\n直接三重循环暴力：外层 i(1..n)，中层 j(1..n) 从小到大找，内层 k(0..m-1) 用 bool ok = true 检查，只要全部严格大于就记录答案并立刻 break！","analysis":["抓信号：n <= 1000, m <= 10，总计算量最多 10^7，C++ 0.05 秒轻松过，完全不需要排序或数据结构。","细节陷阱：题目要的是「严格大于」（a[j][k] > a[i][k]），所以只要有一维 <= 就判 false；另外要求“编号最小”，正好让 j 从 1 到 n 顺序枚举，找到第一个立刻 break 就是编号最小的！"],"bruteForce":"直接三重循环就是 100 分正解！关键是用好 bool ok 标记和 break，代码极其清爽。","pitfalls":["容易把“严格大于”错写成“大于等于”，导致 (0,0) 误判成 (0,-1) 的上级。","仓库编号是从 1 开始的，数组建议直接按 1..n 存，输出时就不容易差 1。"],"cppCode":"#include <iostream>\nusing namespace std;\n\nint a[1005][15]; // 存 n 个仓库的 m 维坐标（开全局数组更安全）\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(0);\n\n    int n, m;\n    cin >> n >> m;\n    for (int i = 1; i <= n; i++) {\n        for (int k = 0; k < m; k++) {\n            cin >> a[i][k];\n        }\n    }\n\n    // 依次帮每个仓库 i 找上级\n    for (int i = 1; i <= n; i++) {\n        int ans = 0; // 默认没有上级，输出 0\n\n        // 从小到大枚举候选上级 j，第一个满足的一定编号最小\n        for (int j = 1; j <= n; j++) {\n            bool ok = true; // 先假设 j 满足所有维度\n            for (int k = 0; k < m; k++) {\n                if (a[j][k] <= a[i][k]) { // 只要有一维不严格大于，就淘汰\n                    ok = false;\n                    break;\n                }\n            }\n            if (ok) {\n                ans = j;\n                break; // 找到了编号最小的上级，立刻结束内层寻找\n            }\n        }\n\n        cout << ans << \"\\n\";\n    }\n\n    return 0;\n}"},{"id":"T1-04","level":"T1","exam":"第33次 (2024-03)","codeId":"202403-1","title":"词频统计","category":"T1-基础与避坑","tags":["桶计数","局部去重","数组替代set"],"difficulty":1,"timeLimitMin":15,"statement":"共有 n 篇文章，所有单词已被编号为 1 到 m 的整数。每篇文章是一个整数序列。\n对每个单词 i（1 <= i <= m），请统计两件事：\n1. 单词 i 出现在了多少篇「不同的文章」中（同一篇文章里出现多次只算 1 篇）；\n2. 单词 i 在所有文章中「总共」出现了几次。","ioFormat":"输入：\n第 1 行：两个正整数 n, m。\n接下来 n 行：每行先是一个整数 l，表示该篇文章的长度，接着是 l 个在 [1, m] 范围内的整数。\n输出：\n共 m 行，第 i 行输出两个整数：出现篇数 和 总出现次数。","constraints":"1 <= n, m <= 100，1 <= l <= 100。","sampleIn":"4 3\n5 1 2 3 2 1\n1 1\n3 3 2 2\n2 2 3","sampleOut":"2 3\n3 5\n3 3","sampleNote":"单词1出现在文章1、2共2篇，总计2+1=3次；单词2出现在文章1、3、4共3篇，总计2+2+1=5次；单词3出现在文章1、3、4共3篇，总计1+1+1=3次。","reflexSignal":"看到「统计每个编号出现了多少次 + 在多少组里出现过」且编号范围很小（1..m）","reflexAction":"完全不用 set/map！直接开两个普通数组：\ntot[x]++ 统计总次数；\n每读一篇文章时开一个局部 bool vis[105] = {false}（或者用时间戳 vis[x] != i），如果这篇文章里还没见过 x，就 vis[x] = true 且 doc[x]++！","analysis":["抓信号：单词编号只有 1..m (m <= 100)，天生就是数组下标！","核心坑点：一篇文章里同一个单词可能出现多次（如 1 2 3 2 1），算“总次数”每次都加，算“篇数”必须每篇文章单独去重！","省事小技巧：直接在每篇文章的循环内部定义 bool vis[105] = {};（C++ 写 ={} 会自动全部初始化为 false），完全不用记 memset！"],"bruteForce":"O(总单词数) 一遍扫完直接 100 分，核心练习「用普通数组做桶计数和局部去重」，这招在 T2 里同样高频救命！","pitfalls":["忘记在每篇文章开始时清空 vis 数组，会导致后面的文章全都加不进 doc[x]。","输出顺序是从单词 1 到 m，注意不要写成 1 到 n！"],"cppCode":"#include <iostream>\nusing namespace std;\n\nint doc[105]; // doc[x]：单词 x 出现在几篇文章里\nint tot[105]; // tot[x]：单词 x 总共出现几次\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(0);\n\n    int n, m;\n    cin >> n >> m;\n\n    for (int i = 1; i <= n; i++) {\n        int len;\n        cin >> len;\n\n        // 每篇文章单独开一个标记数组，={} 自动全部清零为 false\n        bool seen[105] = {};\n\n        for (int j = 0; j < len; j++) {\n            int w;\n            cin >> w;\n            tot[w]++;         // 总次数每次都加\n            if (!seen[w]) {   // 如果这篇文章里第一次遇到单词 w\n                seen[w] = true;\n                doc[w]++;     // 篇数 +1\n            }\n        }\n    }\n\n    // 注意：输出 m 行，对应编号 1 到 m 的单词\n    for (int i = 1; i <= m; i++) {\n        cout << doc[i] << \" \" << tot[i] << \"\\n\";\n    }\n\n    return 0;\n}"},{"id":"T1-05","level":"T1","exam":"第34次 (2024-06)","codeId":"202406-1","title":"矩阵重塑（其一）","category":"T1-基础与避坑","tags":["一维线性化","矩阵重塑","格式化输出"],"difficulty":1,"timeLimitMin":10,"statement":"给定一个 n 行 m 列的矩阵，按「行优先顺序」（从第 1 行到第 n 行，每行从左到右）保持元素顺序不变，将其重新排列成 p 行 q 列的新矩阵（保证 n × m = p × q），输出新矩阵。","ioFormat":"输入：\n第 1 行：四个正整数 n, m, p, q。\n接下来 n 行：每行 m 个整数，表示原矩阵。\n输出：\n共 p 行，每行 q 个整数（空格隔开），表示重塑后的矩阵。","constraints":"n × m = p × q <= 10^4，元素绝对值 <= 1000。","sampleIn":"2 3 3 2\n1 2 3\n4 5 6","sampleOut":"1 2\n3 4\n5 6","sampleNote":"按行优先展开就是 [1, 2, 3, 4, 5, 6]，改成 3 行 2 列就是每行放 2 个。","reflexSignal":"看到「矩阵按行优先改变形状 / 二维与一维互转」","reflexAction":"核心降维思想：矩阵在内存里本来就是一条一维线！\n根本不用开二维数组！直接一个一维数组 a[10005] 按顺序读完 n*m 个数，输出时双层循环 p 行 q 列，用下标 i*q + j 直接打印！（这也是 T2《矩阵重塑（其二）》的直接地基！）","analysis":["抓信号：元素总数 n×m = p×q，且按行优先顺序完全不变。","第一性原理：不要被“矩阵”两个字唬住去折腾复杂的行列下标换算！把输入看成一串连续的 n×m 个数，放进一维数组，再按每行 q 个切开输出即可。","必背公式：第 i 行第 j 列（从 0 开始数，共 q 列）在一维数组里的位置 = i * q + j。"],"bruteForce":"直接一维读入 + 分行输出，15 行代码 5 分钟稳拿 100 分！","pitfalls":["数组大小要开到 n*m（至少 10005），别错开成 105。","记得空格与换行：每行内部用空格，行尾输出换行 \\n。"],"cppCode":"#include <iostream>\nusing namespace std;\n\nint a[10005]; // 直接用一维数组存所有元素\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(0);\n\n    int n, m, p, q;\n    cin >> n >> m >> p >> q;\n\n    int total = n * m;\n    for (int i = 0; i < total; i++) {\n        cin >> a[i]; // 按行优先顺序直接读成一条线\n    }\n\n    // 按新形状 p 行 q 列输出\n    for (int i = 0; i < p; i++) {\n        for (int j = 0; j < q; j++) {\n            if (j > 0) cout << \" \";\n            cout << a[i * q + j]; // 第 i 行第 j 列对应的一维下标\n        }\n        cout << \"\\n\";\n    }\n\n    return 0;\n}"},{"id":"T1-06","level":"T1","exam":"第35次 (2024-09)","codeId":"202409-1","title":"密码","category":"T1-基础与避坑","tags":["字符串扫描","多条件判定","ASCII数组桶"],"difficulty":1,"timeLimitMin":15,"statement":"密码由大写字母、小写字母、数字和特殊字符（* 和 #）组成。安全度分为三档：\n- 高（输出 2）：长度 >= 6，同时包含字母（大小写任意）、数字和特殊字符，且「没有任何一个字符出现超过 2 次」；\n- 中（输出 1）：长度 >= 6，同时包含字母、数字和特殊字符，但不满足高安全度（即有字符出现超过 2 次）；\n- 低（输出 0）：其他所有情况。\n给定 n 个密码，依次输出每个密码的安全度（2、1 或 0）。","ioFormat":"输入：\n第 1 行：正整数 n。\n接下来 n 行：每行一个非空字符串（无空格）。\n输出：\n共 n 行，每行输出 2、1 或 0。","constraints":"1 <= n <= 100，每个密码长度 <= 20。","sampleIn":"3\nAbc123*\naaa123#\nAb1*","sampleOut":"2\n1\n0","sampleNote":"Abc123* 长度7，三类齐全且无字符超过2次 -> 2；aaa123# 里 'a' 出现3次 -> 1；Ab1* 长度不足6 -> 0。","reflexSignal":"看到「检查字符串是否包含多种字符 + 统计每个字符出现次数」","reflexAction":"3 个 bool 开关（hasAlpha / hasDigit / hasSpec）+ 一个 ASCII 计数桶 int cnt[128] = {}！\n直接把字符 char c 当下标 cnt[c]++，完全不需要用 map！扫描完按“先判基础条件 -> 再判是否超 2 次”输出。","analysis":["抓信号：字符都是标准 ASCII 码（0~127），直接开 int cnt[128] = {} 做桶计数，比 map 简单且绝对不会写错语法！","防漏条件：注意“包含字母”是指大写或小写任意一种即可，不是要求同时包含大写和小写！审题一定要看准！","大小写是否算同一个字符？题目说“64 种字符”，'A' 和 'a' ASCII 码不同，天然分开计数，完全符合题意。"],"bruteForce":"一遍扫描字符串 O(len)，20 行代码稳拿 100 分。","pitfalls":["每读一个新密码，3 个 bool 变量和 cnt[128] 都必须在 while 循环内部重新初始化！","别把“包含字母”误读成“同时包含大写和小写”。"],"cppCode":"#include <iostream>\n#include <string>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(0);\n\n    int n;\n    cin >> n;\n\n    while (n--) {\n        string s;\n        cin >> s;\n\n        bool hasAlpha = false; // 是否有字母\n        bool hasDigit = false; // 是否有数字\n        bool hasSpec = false;  // 是否有 * 或 #\n        bool okCount = true;   // 是否所有字符都不超过 2 次\n        int cnt[128] = {};     // ASCII 计数桶，每次循环自动清零\n\n        for (int i = 0; i < (int)s.size(); i++) {\n            char c = s[i];\n            if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z')) {\n                hasAlpha = true;\n            } else if (c >= '0' && c <= '9') {\n                hasDigit = true;\n            } else if (c == '*' || c == '#') {\n                hasSpec = true;\n            }\n\n            cnt[(int)c]++;          // 该字符出现次数 +1\n            if (cnt[(int)c] > 2) {  // 超过 2 次，无缘“高”档\n                okCount = false;\n            }\n        }\n\n        if (s.size() >= 6 && hasAlpha && hasDigit && hasSpec) {\n            if (okCount) cout << 2 << \"\\n\";\n            else cout << 1 << \"\\n\";\n        } else {\n            cout << 0 << \"\\n\";\n        }\n    }\n\n    return 0;\n}"},{"id":"T2-01","level":"T2","exam":"第22次 (2021-04)","codeId":"202104-2","title":"邻域均值","category":"前缀和与前后缀最值","tags":["二维前缀和","防精度误差","子矩阵求和"],"difficulty":2,"timeLimitMin":25,"statement":"给定一个 n × n 的灰度图像矩阵 A（元素为整数），以及邻域半径 r 和阈值 t。\n对于每个像素 A[i][j]，它的邻域是指所有满足 |x - i| <= r 且 |y - j| <= r（且不出图像边界）的像素组成的正方形区域。\n如果该邻域内所有像素的「平均值 <= t」，就称像素 (i, j) 处于较暗区域。\n请统计一共有多少个像素处于较暗区域。","ioFormat":"输入：\n第 1 行：四个正整数 n, L, r, t（L 是灰度上限，解题时其实用不到）。\n接下来 n 行：每行 n 个整数，表示矩阵 A。\n输出：\n一个整数，表示较暗区域的像素总数。","constraints":"【70% 部分分】：n <= 100, r <= 10（直接暴力 4 重循环即可拿 70 分！）\n【100% 满分】：n <= 600, r <= 100, 2 <= t < L <= 256。","sampleIn":"4 16 1 6\n0 1 2 3\n4 5 6 7\n8 9 10 11\n12 13 14 15","sampleOut":"7","sampleNote":"例如 (0,0) 的邻域是 2×2 的 {0,1,4,5}，和为 10，个数 4，均值 2.5 <= 6，算较暗；共有 7 个这样的像素。","reflexSignal":"看到「二维矩阵 + 反复求每个点周围矩形区域的元素和」+ n <= 600, r <= 100","reflexAction":"算一下暴力复杂度：n^2 × (2r+1)^2 = 360000 × 40401 ≈ 1.4×10^10（超时拿 70 分）。\n立刻条件反射【二维前缀和】：\n预处理 s[i][j] = a[i][j] + s[i-1][j] + s[i][j-1] - s[i-1][j-1]；\n任意子矩形 (x1,y1)~(x2,y2) 的和 = s[x2][y2] - s[x1-1][y2] - s[x2][y1-1] + s[x1-1][y1-1]，O(1) 算完！","analysis":["抓信号：70% 数据 n<=100, r<=10（暴力 4 重循环约 4×10^6 次，直接 70 分）；满分数据 n=600, r=100 会超时，瓶颈就在“对每个像素都要再扫一遍 (2r+1)^2 的小方块”。","第一性原理：相邻两个像素的邻域有 99% 都是重合的！你在重复加同一堆像素。把从 (1,1) 到 (i,j) 的左上角大矩形和提前算好，任何小矩形都能用 4 次加减秒算。","下标技巧：矩阵下标一律从 1 开始存到 n！这样 x1 - 1 最小是 0，s[0][*] 和 s[*][0] 全是 0，永远不会数组越界！","精度避坑：判断「平均值 <= t」即 sum / cnt <= t，直接改写成乘法 sum <= t * cnt！彻底杜绝小数误差！"],"bruteForce":"考场如果一时忘了二维前缀和容斥公式：直接四重循环枚举 (i,j) 再枚举邻域 [max(1,i-r)..min(n,i+r)] × [max(1,j-r)..min(n,j+r)] 累加求和，5 分钟写出，稳拿 70 分保底！","pitfalls":["一定要用 1-based 下标（1 到 n），这样算 x1-1 不会出现 -1 越界。","千万不要写整数除法 sum / cnt <= t（比如 13 / 2 = 6 会误判 6.5 <= 6！），必须写 sum <= t * cnt。"],"cppCode":"#include <iostream>\n#include <algorithm>\nusing namespace std;\n\n// s[i][j] 表示从左上角 (1,1) 到 (i,j) 这个大矩形里所有数的和\nint s[605][605];\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(0);\n\n    int n, L, r, t;\n    cin >> n >> L >> r >> t;\n\n    // 1. 读入的同时，直接建立二维前缀和（下标从 1 开始，第 0 行第 0 列天然为 0）\n    for (int i = 1; i <= n; i++) {\n        for (int j = 1; j <= n; j++) {\n            int val;\n            cin >> val;\n            s[i][j] = val + s[i - 1][j] + s[i][j - 1] - s[i - 1][j - 1];\n        }\n    }\n\n    int ans = 0;\n    // 2. 枚举每个像素 (i, j)，O(1) 算出它的邻域和\n    for (int i = 1; i <= n; i++) {\n        for (int j = 1; j <= n; j++) {\n            // 邻域的左上角 (x1, y1) 和右下角 (x2, y2)，注意不能出边界 [1, n]\n            int x1 = max(1, i - r);\n            int y1 = max(1, j - r);\n            int x2 = min(n, i + r);\n            int y2 = min(n, j + r);\n\n            // 二维前缀和标准公式：大矩形 - 上面 - 左边 + 多减了一次的左上角\n            long long sum = s[x2][y2] - s[x1 - 1][y2] - s[x2][y1 - 1] + s[x1 - 1][y1 - 1];\n            long long cnt = (long long)(x2 - x1 + 1) * (y2 - y1 + 1); // 邻域格子数\n\n            // 用乘法代替除法：sum / cnt <= t 等价于 sum <= t * cnt，零精度误差！\n            if (sum <= (long long)t * cnt) {\n                ans++;\n            }\n        }\n    }\n\n    cout << ans << \"\\n\";\n    return 0;\n}"},{"id":"T2-02","level":"T2","exam":"第31次 (2023-09)","codeId":"202309-2","title":"坐标变换（其二）","category":"前缀和与前后缀最值","tags":["前缀积","前缀和","区间查询","数学独立性"],"difficulty":2,"timeLimitMin":25,"statement":"给定 n 个按顺序排列的平面坐标变换操作，第 i 个操作是以下两种之一：\n- 类型 1（拉伸 k 倍）：(x, y) 变为 (k*x, k*y)；\n- 类型 2（绕原点逆时针旋转 θ 弧度）：(x, y) 变为 (x*cosθ - y*sinθ, x*sinθ + y*cosθ)。\n接下来有 m 次独立查询，每次给 i, j, x, y，求点 (x, y) 依次经过第 i 到第 j 个操作后的最终坐标。","ioFormat":"输入：\n第 1 行：两个正整数 n, m。\n接下来 n 行：每行两个数，格式为 \"1 k\" 或 \"2 θ\"（k 和 θ 为实数）。\n接下来 m 行：每行四个数 i, j, x, y。\n输出：\n共 m 行，每行输出变换后的坐标 x' y'（保留 3 位小数，误差在 0.1 内均算对）。","constraints":"【80% 部分分】：n, m <= 1000（直接暴力从 i 模拟到 j 居然就能拿 80 分！）\n【100% 满分】：n, m <= 10^5，k > 0。","sampleIn":"10 5\n2 0.59\n2 4.956\n1 0.997\n1 1.364\n1 1.242\n1 0.82\n2 2.824\n1 0.716\n2 0.178\n2 4.094\n1 6 -953188 -946637\n1 9 969538 848081\n4 7 -114758 522223\n1 9 -535079 601597\n8 8 159430 -511187","sampleOut":"-1858706.758 -83259.993\n-1261428.460 201113.678\n-75099.123 -738950.159\n-119179.897 -789457.532\n114151.880 -366009.892","sampleNote":"拉伸和旋转满足交换律，可以把区间 [i, j] 里所有拉伸乘在一起、所有旋转加在一起，一次性算完。","reflexSignal":"看到「多次询问区间 [l, r] 连续执行一系列操作的结果」+ n, m <= 10^5","reflexAction":"立刻问自己：这些操作能不能合并（满足交换律/结合律）？\n- 拉伸只改长度：总倍数 K = K[r] / K[l-1]（前缀积！）\n- 旋转只改角度：总角度 θ = Th[r] - Th[l-1]（前缀和！）\n而且先拉伸再旋转 = 先旋转再拉伸！O(1) 回答每次查询！","analysis":["抓信号：m 次询问区间 [l, r]，且 n, m <= 10^5，暴力 O(n*m) = 10^10 超时（但 80% 数据 <= 1000，暴力居然白送 80 分！）。","第一性原理：为什么能前缀化？拉伸就是向量长度乘 k，旋转就是向量角度加 θ，两者互不干扰！","预处理技巧：开两个数组 K[n+1] 和 Th[n+1]，初始化 K[0] = 1.0, Th[0] = 0.0。如果第 i 步是拉伸 k，那么 K[i]=K[i-1]*k, Th[i]=Th[i-1]；如果是旋转 θ，那么 K[i]=K[i-1], Th[i]=Th[i-1]+θ。"],"bruteForce":"这题暴力极其良心！直接对每个查询写个 for(p = l; p <= r; p++) 照公式一步步算，15 行代码直接拿到 80 分！然后再花 5 分钟把 for 循环换成 K[r]/K[l-1] 和 Th[r]-Th[l-1] 就直接 100 分！","pitfalls":["K[0] 必须初始化为 1.0（乘法的单位元），如果默认是 0，后面全乘成 0 了！","输出一定要用 fixed << setprecision(3)（在 <iomanip> 头文件里），否则大数会变成科学计数法导致格式错误。","旋转计算新坐标时，必须用临时变量 nx, ny 保存，不能先改掉 x 再去算 y！"],"cppCode":"#include <iostream>\n#include <cmath>   // 用里面的 cos 和 sin\n#include <iomanip> // 用里面的 fixed 和 setprecision\nusing namespace std;\n\ndouble K[100005];  // K[i]：前 i 个操作累计的拉伸总倍数（前缀积）\ndouble Th[100005]; // Th[i]：前 i 个操作累计的旋转总角度（前缀和）\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(0);\n\n    int n, m;\n    cin >> n >> m;\n\n    K[0] = 1.0;  // 乘法前缀积的 0 号位置必须是 1！\n    Th[0] = 0.0; // 加法前缀和的 0 号位置是 0\n\n    for (int i = 1; i <= n; i++) {\n        int type;\n        double val;\n        cin >> type >> val;\n        if (type == 1) {\n            K[i] = K[i - 1] * val;\n            Th[i] = Th[i - 1];\n        } else {\n            K[i] = K[i - 1];\n            Th[i] = Th[i - 1] + val;\n        }\n    }\n\n    // 固定小数格式输出，保留 3 位小数\n    cout << fixed << setprecision(3);\n\n    while (m--) {\n        int l, r;\n        double x, y;\n        cin >> l >> r >> x >> y;\n\n        // O(1) 算出区间 [l, r] 的总拉伸倍数和总旋转角度\n        double k = K[r] / K[l - 1];\n        double th = Th[r] - Th[l - 1];\n\n        // 先旋转再拉伸（顺序无关），必须用新变量接结果！\n        double nx = k * (x * cos(th) - y * sin(th));\n        double ny = k * (x * sin(th) + y * cos(th));\n\n        cout << nx << \" \" << ny << \"\\n\";\n    }\n\n    return 0;\n}"},{"id":"T2-03","level":"T2","exam":"第36次 (2024-12)","codeId":"202412-2","title":"梦境巡查","category":"前缀和与前后缀最值","tags":["前缀和","前后缀最大值","删点影响"],"difficulty":2,"timeLimitMin":25,"statement":"巡查员从 0 号区域出发，依次经过 1, 2, ..., n 号区域，最后从 n 返回 0。\n出发时带初始能量 w：\n- 从 i 走到下一站（0->1, 1->2, ..., n->0）消耗能量 a[i]（共 n+1 个数：a[0]..a[n]）；\n- 到达第 i 号区域（1..n）获得补给能量 b[i]（共 n 个数：b[1]..b[n]）。\n全程任何时刻剩余能量都不能小于 0。\n现在依次问：如果第 k 号区域的补给失效（b[k] 变成 0，其余正常），出发最少需要带多少初始能量 w[k]？请输出 w[1]..w[n]。","ioFormat":"输入：\n第 1 行：正整数 n。\n第 2 行：n+1 个整数 a[0], a[1], ..., a[n]。\n第 3 行：n 个整数 b[1], b[2], ..., b[n]。\n输出：\n一行 n 个整数，表示 w[1] 到 w[n]（空格隔开）。","constraints":"【部分分】：n <= 1000（对每个 k 从头模拟一遍，O(n^2) 可拿 60~70 分！）\n【100% 满分】：1 <= n <= 10^5，0 <= a[i], b[i] <= 10^4。","sampleIn":"3\n9 4 6 2\n9 4 6","sampleOut":"15 10 9","sampleNote":"正常走完每段后累计亏空 c=[9, 4, 6, 2]（最大亏空9）。若 b[1]=9 失效，1号及之后每段亏空全 +9，变成 [9, 13, 15, 11]，最大是 15！","reflexSignal":"看到「依次枚举把第 k 个元素清零/删掉，求全局最大值/最小值」+ n <= 10^5","reflexAction":"【前后缀最值铁律】！\n把序列按位置 k 劈成两半：\n- 前半段 [0 .. k-1]：完全不受 b[k]=0 影响，最大值 = preMax[k-1]；\n- 后半段 [k .. n]：因为少了 b[k]，每一项亏空都整体抬高 +b[k]，最大值 = sufMax[k] + b[k]；\n答案就是 max(preMax[k-1], sufMax[k] + b[k])！","analysis":["抓信号：要对每一个 k=1..n 都输出答案，n <= 10^5，所以求单个 k 必须是 O(1)。","第一性原理：先算「正常情况」下走到每一步后的累计能量亏空 c[i]：c[0] = a[0]，c[i] = c[i-1] - b[i] + a[i]。全程不小于 0 ⇔ 初始能量 w >= 历史上最大的亏空 max(c[0..n])。","核心观察：如果第 k 站的补给 b[k] 没了，对 k 之前走过的路 c[0..k-1] 毫无影响；对 k 及之后的所有路 c[k..n]，相当于少减了一个 b[k]，即全部加上 b[k]！","所以提前扫两遍，算出前缀最大值 preMax[i] 和后缀最大值 sufMax[i]，每个 k 只要一行 max() 就出结果！"],"bruteForce":"考场先写暴力拿 60~70 分：外层 for(k = 1..n)，临时把 b[k] 改成 0，内层从 0 走到 n 累加亏空取最大，再把 b[k] 改回来。10 行代码秒拿保底分！","pitfalls":["a 数组下标是 0 到 n（n+1 个数），b 数组下标是 1 到 n（n 个数），读入时千万别弄错边界！","累计亏空可能到 10^5 × 10^4 = 10^9，加上 b[k] 接近 int 上限，开 long long 最稳妥！"],"cppCode":"#include <iostream>\n#include <algorithm>\nusing namespace std;\n\nlong long a[100005], b[100005];\nlong long c[100005];      // c[i]：正常情况下，刚走完 a[i] 后的累计能量亏空\nlong long preMax[100005]; // preMax[i]：c[0..i] 中的最大值\nlong long sufMax[100005]; // sufMax[i]：c[i..n] 中的最大值\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(0);\n\n    int n;\n    cin >> n;\n    for (int i = 0; i <= n; i++) cin >> a[i];\n    for (int i = 1; i <= n; i++) cin >> b[i];\n\n    // 1. 算正常情况每一步后的累计亏空（前缀和思想）\n    c[0] = a[0];\n    for (int i = 1; i <= n; i++) {\n        c[i] = c[i - 1] - b[i] + a[i];\n    }\n\n    // 2. 预处理前缀最大值（从左往右）\n    preMax[0] = c[0];\n    for (int i = 1; i <= n; i++) {\n        preMax[i] = max(preMax[i - 1], c[i]);\n    }\n\n    // 3. 预处理后缀最大值（从右往左）\n    sufMax[n] = c[n];\n    for (int i = n - 1; i >= 0; i--) {\n        sufMax[i] = max(sufMax[i + 1], c[i]);\n    }\n\n    // 4. O(1) 回答每个 k 失效时的最小初始能量\n    for (int k = 1; k <= n; k++) {\n        if (k > 1) cout << \" \";\n        // 前半段不受影响，后半段整体亏空 +b[k]\n        long long ans = max(preMax[k - 1], sufMax[k] + b[k]);\n        cout << ans;\n    }\n    cout << \"\\n\";\n\n    return 0;\n}"},{"id":"T2-04","level":"T2","exam":"第25次 (2022-03)","codeId":"202203-2","title":"出行计划","category":"差分数组与区间扫描","tags":["一维差分","区间反推","前缀和还原"],"difficulty":2,"timeLimitMin":20,"statement":"共有 n 项出行计划，第 i 项要求在 t[i] 时刻进入场所，且需要持有「最近 c[i] 单位时间内」的核酸证明。\n做完核酸后要等 k 个单位时间出结果：若在 q 时刻做核酸，出结果时刻为 q + k，有效时间为闭区间 [q + k, q + k + c[i] - 1]。\n现给 m 次查询，每次给一个做核酸的时刻 q，问在 q 时刻做核酸能满足多少项出行计划？","ioFormat":"输入：\n第 1 行：三个正整数 n, m, k。\n接下来 n 行：每行两个正整数 t[i], c[i]。\n接下来 m 行：每行一个正整数 q（查询的做核酸时刻）。\n输出：\n共 m 行，每行一个整数，表示满足的出行计划数。","constraints":"【70% 部分分】：n, m <= 1000（直接对每个 q 遍历全部 n 个计划即可拿 70 分！）\n【100% 满分】：1 <= n, m <= 10^5，1 <= k, t[i], c[i], q <= 2×10^5。","sampleIn":"6 2 10\n5 24\n10 24\n11 24\n34 24\n35 24\n35 48\n1\n2","sampleOut":"3\n3","sampleNote":"第3、4、6项计划要求做核酸的区间分别包含 1 和 2；q=1 满足3项，q=2 满足3项。","reflexSignal":"看到「大量区间 [L, R] 整体 +1 + 最后多次单点查询某时刻的值」+ n, m <= 10^5","reflexAction":"【一维差分第一母题】！\n1. 先把不等式 q + k <= t <= q + k + c - 1 移项解出 q 的合法范围：\n   L = max(1, t - k - c + 1)，R = t - k；\n2. 只要 L <= R，就给区间 [L, R] 全部 +1：d[L]++; d[R + 1]--;\n3. 最后从 1 到 200000 做一遍前缀和 d[i] += d[i-1]，查询直接输出 d[q]！","analysis":["抓信号：n, m <= 10^5，暴力 O(n*m) 拿 70 分。每个计划本质上是在问「哪些时刻 q 满足条件」，而 q 的值域只有 2×10^5，完全可以开数组！","第一性原理：给区间 [L, R] 每个格子都 +1，如果用 for 循环加会超时；差分数组的本质是「只在起点 L 记个 +1（上车），在终点后一格 R+1 记个 -1（下车）」，最后扫一遍累加就知道每个时刻车上有几个人！","边界保护：t - k - c + 1 可能是负数，但查询的 q >= 1，所以 L 要和 1 取 max；如果 t - k < 1（即 L > R），说明这个计划不可能满足，直接跳过！"],"bruteForce":"考场先写暴力稳拿 70 分：存下所有 (t[i], c[i])，对每个查询 q 遍历全部 n 项，判断 q + k <= t[i] && t[i] <= q + k + c[i] - 1 计数即可！","pitfalls":["移项不要抄反：由 t <= q + k + c - 1 得到 q >= t - k - c + 1（有个 +1！）；由 q + k <= t 得到 q <= t - k。","必须判断 if (L <= R) 再操作差分数组，否则 R < 1 时会往负数下标写入导致程序崩溃（RE）！"],"cppCode":"#include <iostream>\n#include <algorithm>\nusing namespace std;\n\nconst int MAXN = 200005;\nint d[MAXN]; // 差分数组，求完前缀和后直接变成“每个时刻满足的计划数”\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(0);\n\n    int n, m, k;\n    cin >> n >> m >> k;\n\n    for (int i = 0; i < n; i++) {\n        int t, c;\n        cin >> t >> c;\n\n        // 从 q + k <= t <= q + k + c - 1 反推出合法的 q 区间 [L, R]\n        int L = max(1, t - k - c + 1);\n        int R = t - k;\n\n        // 只有当区间合法时，才在差分数组上打标记\n        if (L <= R) {\n            d[L]++;\n            d[R + 1]--;\n        }\n    }\n\n    // 做一次前缀和，把差分数组还原成每个时刻的实际答案\n    for (int i = 1; i < MAXN; i++) {\n        d[i] += d[i - 1];\n    }\n\n    // 每次查询直接 O(1) 查表输出\n    while (m--) {\n        int q;\n        cin >> q;\n        cout << d[q] << \"\\n\";\n    }\n\n    return 0;\n}"},{"id":"T2-05","level":"T2","exam":"第23次 (2021-09)","codeId":"202109-2","title":"非零段划分","category":"差分数组与区间扫描","tags":["一维差分","阈值扫描","左端点计数"],"difficulty":3,"timeLimitMin":25,"statement":"给定长度为 n 的非负整数数组 A[1..n]。\n你可以选一个正整数阈值 p，把数组中所有「严格小于 p」的数全部变成 0。\n数组里一段连续且全大于 0 的极大子段称为一个“非零段”。\n请选出最优的 p，使操作后得到的「非零段个数」最多，输出这个最大个数。","ioFormat":"输入：\n第 1 行：正整数 n。\n第 2 行：n 个非负整数 A[1], A[2], ..., A[n]。\n输出：\n一个整数，表示最多能划分出多少个非零段。","constraints":"【70% 部分分】：n <= 1000, A[i] <= 1000（直接暴力枚举每个 p 扫一遍数组就能拿 70 分！）\n【100% 满分】：1 <= n <= 5×10^5，0 <= A[i] <= 10000。","sampleIn":"11\n3 1 2 0 0 2 0 4 5 0 2","sampleOut":"5","sampleNote":"选 p=2 时，所有 <2 的数变 0，数组变成 [3, 0, 2, 0, 0, 2, 0, 4, 5, 0, 2]，共有 5 个非零段。","reflexSignal":"看到「选一个阈值 p 过滤数组，求最优 p 的结果」+ n 很大(5×10^5) 但值域 A[i] 很小(<= 10000)","reflexAction":"【值域差分神技（10 行代码秒杀）】！\n想一想：怎么数一段数组有几个非零段？只需数「有几个位置 i 满足：左边是 0，自己是正数」！\n也就是 A[i-1] < p 且 A[i] >= p，等价于 p 落在区间 [A[i-1] + 1, A[i]]！\n所以每当看到 A[i-1] < A[i]，直接给差分数组 d[A[i-1] + 1]++，d[A[i] + 1]--！最后求前缀和取最大值！","analysis":["抓信号：n 高达 5×10^5，但数值 A[i] 最大只有 10000！这意味着可以以“阈值 p（1..10000）”作为数组下标来统计答案！","第一性原理（换角度统计）：暴力是“固定 p，数每个位置贡献”；反过来想，“固定位置 i，看它能为哪些 p 贡献 1 个非零段的开头”！","极简推导：在数组最前面补一个哨兵 A[0] = 0。位置 i 成为非零段左端点 ⇔ A[i-1] 变 0 且 A[i] 没变 0 ⇔ A[i-1] < p <= A[i]。只要 A[i-1] < A[i]，它就给区间 [A[i-1]+1, A[i]] 里的每个 p 贡献 +1！","为什么超级香：连“去重相邻相等元素”都省了！因为相等时 A[i-1] < A[i] 为假，天然贡献 0！"],"bruteForce":"考场暴力拿 70 分：找出数组最大值 maxA，外层枚举 p = 1..maxA，内层扫数组数有几个位置满足 (a[i-1] < p && a[i] >= p)，取最大！写完暴力你会突然发现：内层判断刚好就是 p ∈ [a[i-1]+1, a[i]]，一秒改成差分变 100 分！","pitfalls":["必须设一个 prev = 0（相当于 A[0] = 0），这样第 1 个数如果是正数，才能被算成一个非零段的开头。","差分数组下标最大会访问到 A[i] + 1 = 10001，数组至少开到 10005。"],"cppCode":"#include <iostream>\n#include <algorithm>\nusing namespace std;\n\nint d[10005]; // 差分数组：d[p] 用来统计选阈值 p 时有多少个非零段\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(0);\n\n    int n;\n    cin >> n;\n\n    int prev = 0; // 相当于在数组最左边补了一个 0\n    for (int i = 0; i < n; i++) {\n        int x;\n        cin >> x;\n        // 只要当前数比前一个数大，对于 p 在 [prev+1, x] 内，\n        // 前一个数会变成 0 而当前数保留 >0，所以这里贡献 1 个新非零段！\n        if (prev < x) {\n            d[prev + 1]++;\n            d[x + 1]--;\n        }\n        prev = x;\n    }\n\n    // 对差分数组求前缀和，找出所有阈值 p 中最大的非零段数\n    int cur = 0, ans = 0;\n    for (int p = 1; p <= 10000; p++) {\n        cur += d[p];\n        ans = max(ans, cur);\n    }\n\n    cout << ans << \"\\n\";\n    return 0;\n}"},{"id":"T2-06","level":"T2","exam":"第29次 (2023-03)","codeId":"202303-2","title":"垦田计划","category":"二分答案与贪心递推","tags":["二分答案","最大值最小","long long"],"difficulty":2,"timeLimitMin":25,"statement":"有 n 块田同时开垦，第 i 块田原本需要 t[i] 天完成。\n你可以花资源缩短某块田的耗时：把第 i 块田每缩短 1 天，需要花费 c[i] 单位资源；每块田的耗时最少只能缩短到 k 天（不能低于 k）。\n现在你总共有 m 单位资源，问在合理分配资源后，全部 n 块田都完工（即所有田耗时的「最大值」）最少需要几天？","ioFormat":"输入：\n第 1 行：三个正整数 n, m, k（田的数量、总资源、单块田最低耗时）。\n接下来 n 行：每行两个正整数 t[i], c[i]。\n输出：\n一个整数，表示全部完工的最少天数。","constraints":"【70% 部分分】：n, t[i], c[i] <= 100, m <= 10^6（可以每天暴力找最长田去减拿 70 分！）\n【100% 满分】：n, t[i], c[i] <= 10^5，m <= 10^9，1 <= k <= 10^5。","sampleIn":"4 9 2\n6 1\n5 1\n6 2\n7 1","sampleOut":"5","sampleNote":"要把所有田压到 5 天：第1块减1天(花1)、第2块不用减、第3块减1天(花2)、第4块减2天(花2)，总花 1+2+2=5 <= 9，可行！压到 4 天需要 2*1+1*1+2*2+3*1=10 > 9 不可行，故答案是 5。","reflexSignal":"看到「在总预算 m 限制下，让最大耗时尽可能小（最大值最小）」+ n <= 10^5, m <= 10^9","reflexAction":"看到「最大值最小 / 最小值最大」这 5 个字，0.1 秒条件反射【二分答案】！\n猜一个目标天数 mid（范围在 [k, maxT]）：\n算出把所有 t[i] > mid 的田全砍到 mid 天，总共要花多少资源 need = Σ (t[i] - mid) * c[i]；\n- 如果 need <= m：说明 mid 天能做到！尝试更小的天数 r = mid；\n- 否则做不到：必须放宽天数 l = mid + 1！","analysis":["抓信号：答案有明显的“单调性”——如果 5 天能完工，那么 6、7、8 天肯定也能；如果 4 天完不了工，那么 3、2 天肯定也完不了！","第一性原理：正面想“资源怎么分给哪块田最省”很绕；反过来“假设最终所有田都在 mid 天内完工”，每块田必须砍掉的天数瞬间唯一确定，验证一次只需 O(n)！","复杂度：log2(10^5) ≈ 17 次二分，每次扫一遍 n = 10^5，总计仅 170 万次运算，0.01 秒满分！"],"bruteForce":"考场先写暴力拿 70 分：从最大天数 T 往下逐个试目标天数 ans = T, T-1, ..., k，每次算 need，第一个不满足 need <= m 的前一个就是答案（其实就是把二分改成线性枚举，改回二分只要 5 行！）。","pitfalls":["need 累加时，10^5 × 10^5 × 10^5 = 10^15，远远超过 int 范围！need 和 (t[i] - mid) * c[i] 必须开 long long！","二分右边界 r 应该取 max(k, maxT)，防止所有田原本都小于 k 时出现 l > r。"],"cppCode":"#include <iostream>\n#include <algorithm>\nusing namespace std;\n\nlong long t[100005], c[100005];\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(0);\n\n    int n;\n    long long m, k;\n    cin >> n >> m >> k;\n\n    long long maxT = k; // 记录所有田里的最大初始耗时（至少是 k）\n    for (int i = 0; i < n; i++) {\n        cin >> t[i] >> c[i];\n        maxT = max(maxT, t[i]);\n    }\n\n    // 标准二分答案框架：在 [l, r] 中找“最小的可行天数”\n    long long l = k, r = maxT;\n    while (l < r) {\n        long long mid = (l + r) / 2; // 猜一下：能不能在 mid 天内全完工？\n\n        // 算一下把所有 > mid 的田都砍到 mid 天，总共要花多少资源\n        long long need = 0;\n        for (int i = 0; i < n; i++) {\n            if (t[i] > mid) {\n                need += (t[i] - mid) * c[i];\n            }\n        }\n\n        if (need <= m) {\n            r = mid;     // 资源够！说明 mid 可行，试着往更小压一压\n        } else {\n            l = mid + 1; // 资源不够！mid 太苛刻，答案一定比 mid 大\n        }\n    }\n\n    cout << l << \"\\n\";\n    return 0;\n}"},{"id":"T2-07","level":"T2","exam":"第28次 (2022-12)","codeId":"202212-2","title":"训练计划","category":"二分答案与贪心递推","tags":["顺推与逆推","贪心","隐式拓扑序"],"difficulty":2,"timeLimitMin":20,"statement":"距离大赛还有 n 天（第 1 天到第 n 天），共有 m 个训练科目（编号 1 到 m）。\n每个科目 i 需要连续训练 t[i] 天，且有一个前置依赖科目 p[i]（题目保证 0 <= p[i] < i）：\n- 如果 p[i] == 0，说明无依赖，第 1 天就可以开始；\n- 如果 p[i] > 0，说明必须等科目 p[i] 全部练完的下一天，科目 i 才能开始。\n请输出：\n第 1 行：每个科目的「最早开始时间」；\n如果所有科目都能在第 n 天及之前完成，再输出第 2 行：每个科目的「最晚开始时间」（保证不耽误大赛）。","ioFormat":"输入：\n第 1 行：两个正整数 n, m。\n第 2 行：m 个整数 p[1]..p[m]（保证 0 <= p[i] < i）。\n第 3 行：m 个正整数 t[1]..t[m]。\n输出：\n1 行或 2 行，每行 m 个空格隔开的整数。","constraints":"1 <= n <= 365，1 <= m <= 100，0 <= p[i] < i，1 <= t[i] <= n。","sampleIn":"10 5\n0 0 0 0 0\n1 2 3 2 10","sampleOut":"1 1 1 1 1\n10 9 8 9 1","sampleNote":"无依赖时，最早全都是第 1 天开始；第 1 科耗时 1 天，最晚第 10 天开始（第 10 天刚好练完）；第 5 科耗时 10 天，最晚第 1 天必须开始。","reflexSignal":"看到「任务前置依赖 + 题目特别保证 p[i] < i + 求最早开始和最晚开始」","reflexAction":"看到「p[i] < i」先乐开花：说明编号 1..m 天然就是拓扑序，**根本不用建图、不用写拓扑排序**！\n1. 从前往后扫（1 -> m）求最早：ear[i] = (p[i]==0 ? 1 : ear[p[i]] + t[p[i]])；\n2. 检查是否全部 ear[i] + t[i] - 1 <= n；\n3. 如果能完成，先把所有最晚初始化为 lat[i] = n - t[i] + 1，再从后往前倒扫（m -> 1），每个儿子 i 反过来催它爸爸 p[i]：lat[p[i]] = min(lat[p[i]], lat[i] - t[p[i]])！","analysis":["抓信号：0 <= p[i] < i 是出题人放的大水！前置任务编号一定比当前小，所以顺序遍历 1..m 时爸爸一定已经算完了，倒序遍历 m..1 时所有儿子一定已经算完了！","第一性原理（天数加减防差 1）：第 x 天开始、练 t 天，结束那天是 x + t - 1（比如第 1 天开始练 1 天，结束就是第 1 天）。所以：① 儿子最早 = 爸爸结束 + 1 = ear[p] + t[p]；② 不依赖任何人的最晚开始 = n - t[i] + 1；③ 有儿子催的时候，爸爸最晚必须在 lat[儿子] - t[爸爸] 开始！","注意树形依赖：同一个爸爸 p[i] 可能有多个儿子依赖它，所以爸爸的最晚开始时间必须满足“最着急的那个儿子”，即不断取 min！"],"bruteForce":"这题本身就是 O(m) 顺推 + 逆推，总共 25 行代码，直接 100 分！如果考场没想通怎么求最晚，先输出第一行“最早开始时间”也能拿一半分！","pitfalls":["最容易错的是 ±1：判断能否在 n 天内完成是 ear[i] + t[i] - 1 <= n（千万别忘减 1！）；初始化最晚时间是 n - t[i] + 1（千万别忘加 1！）。","如果有一个科目完不成（ear[i] + t[i] - 1 > n），只输出第一行，千万不要输出第二行！"],"cppCode":"#include <iostream>\n#include <algorithm>\nusing namespace std;\n\nint p[105], t[105];\nint ear[105]; // 最早开始时间\nint lat[105]; // 最晚开始时间\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(0);\n\n    int n, m;\n    cin >> n >> m;\n    for (int i = 1; i <= m; i++) cin >> p[i];\n    for (int i = 1; i <= m; i++) cin >> t[i];\n\n    // 1. 从前往后顺推：求最早开始时间\n    bool canFinish = true;\n    for (int i = 1; i <= m; i++) {\n        if (p[i] == 0) {\n            ear[i] = 1;\n        } else {\n            ear[i] = ear[p[i]] + t[p[i]]; // 爸爸练完的下一天开始\n        }\n        // 第 ear[i] 天开始，练 t[i] 天，结束在第 ear[i] + t[i] - 1 天\n        if (ear[i] + t[i] - 1 > n) {\n            canFinish = false;\n        }\n    }\n\n    // 输出第一行：最早开始时间\n    for (int i = 1; i <= m; i++) {\n        if (i > 1) cout << \" \";\n        cout << ear[i];\n    }\n    cout << \"\\n\";\n\n    // 如果能在 n 天内全练完，才算并输出第二行\n    if (canFinish) {\n        // 先假设每个科目都没有儿子催，最晚第 n - t[i] + 1 天开始就行\n        for (int i = 1; i <= m; i++) {\n            lat[i] = n - t[i] + 1;\n        }\n        // 2. 从后往前逆推：儿子反过来限制爸爸的最晚开始时间\n        for (int i = m; i >= 1; i--) {\n            if (p[i] != 0) {\n                int dad = p[i];\n                lat[dad] = min(lat[dad], lat[i] - t[dad]);\n            }\n        }\n        for (int i = 1; i <= m; i++) {\n            if (i > 1) cout << \" \";\n            cout << lat[i];\n        }\n        cout << \"\\n\";\n    }\n\n    return 0;\n}"},{"id":"T2-08","level":"T2","exam":"第33次 (2024-03)","codeId":"202403-2","title":"相似度计算","category":"STL集合与稀疏逆向枚举","tags":["set去重","大小写转换","集合交并"],"difficulty":1,"timeLimitMin":15,"statement":"给定两篇英文文章（分别有 n 个和 m 个单词，仅含大小写字母，不区分大小写）。\n把两篇文章各自去掉重复单词后，得到集合 A 和集合 B。\n请分别输出：\n1. 交集大小 |A ∩ B|（两篇文章共同包含的不同单词数）；\n2. 并集大小 |A ∪ B|（两篇文章合在一起总共有多少个不同单词）。","ioFormat":"输入：\n第 1 行：两个正整数 n, m。\n第 2 行：n 个空格隔开的英文单词。\n第 3 行：m 个空格隔开的英文单词。\n输出：\n第 1 行：交集大小。\n第 2 行：并集大小。","constraints":"【80% 部分分】：n, m <= 100 且全为小写字母。\n【100% 满分】：n, m <= 10^4，单词长度 <= 10，含大小写字母。","sampleIn":"9 7\nPar les soirs bleus dete jirai dans les sentiers\nPICOTE PAR LES BLES FOULER LHERBE MENUE","sampleOut":"2\n13","sampleNote":"转成小写去重后，共同出现的单词是 par 和 les（交集 2）；文章1有8个不同词，文章2有7个不同词，并集 = 8 + 7 - 2 = 13。","reflexSignal":"看到「两堆单词/元素去重 + 求交集大小和并集大小 + 忽略大小写」","reflexAction":"最温柔的送分 T2！只需 3 步：\n1. 读入每个单词，用循环把大写变小写：if (w[j] >= 'A' && w[j] <= 'Z') w[j] += 32；\n2. 分别塞进两个“自动去重袋子” set<string> s1, s2；\n3. 遍历 s1 里的每个词，问 s2.count(word) 在不在里面，算出交集 inter；并集直接用容斥公式 s1.size() + s2.size() - inter！","analysis":["抓信号：考场遇到这题等于天上掉 100 分！唯一要会的就是 set<string> 的 3 个超级简单的操作：insert（放入）、count（查在不在，返回 1 或 0）、size（有几个）。","第一性原理：数学上 |A ∪ B| = |A| + |B| - |A ∩ B|，所以根本不需要再建第三个集合去算并集！"],"bruteForce":"80% 数据 n, m <= 100，就算忘了 set，用数组存单词、手动去重双重循环对比也能拿 80 分！不过 set 只有 4 行语法，花 1 分钟记住直接白捡 100 分！","pitfalls":["千万别忘了“忽略大小写”，必须在 insert 进 set 之前先全部转成小写（或全转大写）！","输出顺序是先交集、后并集，分两行输出。"],"cppCode":"#include <iostream>\n#include <string>\n#include <set> // set 就是“自动去重的袋子”\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(0);\n\n    int n, m;\n    cin >> n >> m;\n\n    set<string> s1, s2; // 两个自动去重袋子，分别装两篇文章的单词\n\n    // 读入第一篇文章\n    for (int i = 0; i < n; i++) {\n        string w;\n        cin >> w;\n        // 大写字母全部转成小写（'A' 到 'a' 的 ASCII 差值是 32）\n        for (int j = 0; j < (int)w.size(); j++) {\n            if (w[j] >= 'A' && w[j] <= 'Z') w[j] += 32;\n        }\n        s1.insert(w); // 放进袋子 1（重复的会自动忽略）\n    }\n\n    // 读入第二篇文章\n    for (int i = 0; i < m; i++) {\n        string w;\n        cin >> w;\n        for (int j = 0; j < (int)w.size(); j++) {\n            if (w[j] >= 'A' && w[j] <= 'Z') w[j] += 32;\n        }\n        s2.insert(w); // 放进袋子 2\n    }\n\n    // 数交集：把袋子 1 里的每个单词拿出来，问袋子 2 里有没有\n    int inter = 0;\n    for (string w : s1) { // 遍历袋子 1 的标准写法，像读英文一样好懂\n        if (s2.count(w) == 1) { // s2.count(w) 返回 1 表示存在，0 表示不存在\n            inter++;\n        }\n    }\n\n    // 算并集：套小学容斥公式 |A ∪ B| = |A| + |B| - |A ∩ B|\n    int uni = (int)s1.size() + (int)s2.size() - inter;\n\n    cout << inter << \"\\n\" << uni << \"\\n\";\n    return 0;\n}"},{"id":"T2-09","level":"T2","exam":"第26次 (2022-06)","codeId":"202206-2","title":"寻宝！大冒险！","category":"STL集合与稀疏逆向枚举","tags":["稀疏逆向枚举","坐标平移","纯数组免STL"],"difficulty":2,"timeLimitMin":25,"statement":"大地图 A 是 (L+1)×(L+1) 的 01 网格（左下角 (0,0)，右上角 (L,L)），其中只有 n 个坐标上有树（值为 1），其余全是 0。\n小藏宝图 B 是 (S+1)×(S+1) 的 01 网格，且题目保证「藏宝图左下角 B[0][0] 一定等于 1（必有树）」。\n问大地图中有多少个左下角位置 (x, y)（满足 x+S <= L 且 y+S <= L），把藏宝图放上去后，里面 (S+1)×(S+1) 的每一个格子（包括 1 和 0）都完全吻合？","ioFormat":"输入：\n第 1 行：三个正整数 n, L, S。\n接下来 n 行：每行两个整数 x, y，表示一棵树的坐标。\n最后 S+1 行：每行 S+1 个 0/1，注意输入顺序是从上到下（先输入 B[S][0..S]，最后一行才是 B[0][0..S]）！\n输出：\n一个整数，表示合法位置的数量。","constraints":"【20% 部分分】：L <= 50（可以直接开大地图数组模拟）。\n【100% 满分】：1 <= n <= 1000，1 <= S <= 50，1 <= L <= 10^9！","sampleIn":"5 10 2\n0 0\n0 2\n1 1\n2 0\n2 2\n1 0 1\n0 1 0\n1 0 1","sampleOut":"1","sampleNote":"只有以 (0,0) 为左下角切出的 3×3 区域刚好有 5 棵树且位置与 B 完全吻合。","reflexSignal":"看到「大地图维度 L <= 10^9 根本开不下数组，但有效点（树）极少 n <= 1000，且目标左下角必是有效点」","reflexAction":"【逆向枚举有效点 + 局部小网格重建（零 STL，纯数组 100 分）】！\n1. 绝对不要开 A[L][L]，只用普通数组 tx[1005], ty[1005] 存下这 n 棵树；\n2. 枚举每一棵树 (x, y) 作为藏宝图左下角（超出边界 x+S>L || y+S>L 就跳过）；\n3. 开一个超小的临时网格 sub[55][55] = {}，扫一遍所有 n 棵树，把落进 [x, x+S]×[y, y+S] 的树填到 sub[tx[j]-x][ty[j]-y] = 1；\n4. 逐格比对 sub 和 B 是否一模一样！","analysis":["抓信号：L = 10^9 直接告诉你“不能开大地图”；n = 1000, S = 50 告诉你 n^2 = 10^6、n × S^2 = 2.5×10^6，总计算量才 350 万，随便过！","第一性原理（为什么不需要 set/map）：网上很多题解用了复杂的 struct + operator< + set，其实根本没必要！对于候选左下角 (x,y)，直接把落在这个小方块里的树投影到 51×51 的小数组 sub 里，10 行纯数组循环，又快又绝对不会写错！","头号读入坑：藏宝图输入是「从上到下」，第 1 行其实是 y 坐标最大的第 S 行！所以读 B 时外层循环必须倒着写：for (int i = S; i >= 0; i--)！"],"bruteForce":"直接按上面纯数组逆向枚举写就行，代码总共 25 行，比写大地图暴力还短，一步直接 100 分！","pitfalls":["读藏宝图 B 时，行号 i 必须从 S 倒数到 0（否则上下颠倒全错）！","千万别漏判边界：if (x + S > L || y + S > L) continue;（藏宝图一部分伸出大地图外是不合法的！）。","注意 0 的位置也必须一致（大地图该处不能多出树），用 sub 逐格比对天然同时检查了 1 和 0！"],"cppCode":"#include <iostream>\nusing namespace std;\n\nint tx[1005], ty[1005]; // 只存 n 棵树的坐标，完全不开大地图！\nint B[55][55];          // 存小藏宝图 B\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(0);\n\n    int n, L, S;\n    cin >> n >> L >> S;\n    for (int i = 0; i < n; i++) {\n        cin >> tx[i] >> ty[i];\n    }\n\n    // 超级坑点：藏宝图是从上往下给的，所以行下标从 S 倒着读到 0！\n    for (int i = S; i >= 0; i--) {\n        for (int j = 0; j <= S; j++) {\n            cin >> B[i][j];\n        }\n    }\n\n    int ans = 0;\n    // 枚举每一棵树 (x, y)，假设它就是藏宝图左下角 (0, 0)\n    for (int k = 0; k < n; k++) {\n        int x = tx[k], y = ty[k];\n\n        // 如果藏宝图放上去会超出大地图边界 L，直接跳过\n        if (x + S > L || y + S > L) continue;\n\n        // 开一个局部 (S+1)×(S+1) 小网格并自动清零\n        int sub[55][55] = {};\n\n        // 看看全部 n 棵树里，有哪些落在了 [x, x+S] × [y, y+S] 里\n        for (int j = 0; j < n; j++) {\n            if (tx[j] >= x && tx[j] <= x + S && ty[j] >= y && ty[j] <= y + S) {\n                sub[tx[j] - x][ty[j] - y] = 1;\n            }\n        }\n\n        // 逐格比对小网格 sub 和藏宝图 B 是否完全相同\n        bool ok = true;\n        for (int i = 0; i <= S && ok; i++) {\n            for (int j = 0; j <= S; j++) {\n                if (sub[i][j] != B[i][j]) {\n                    ok = false;\n                    break;\n                }\n            }\n        }\n        if (ok) ans++;\n    }\n\n    cout << ans << \"\\n\";\n    return 0;\n}"},{"id":"T2-10","level":"T2","exam":"第30次 (2023-05)","codeId":"202305-2","title":"矩阵运算","category":"矩阵降维与周期循环节","tags":["矩阵结合律换序","维度不对称优化","long long"],"difficulty":2,"timeLimitMin":25,"statement":"给定三个 n 行 d 列的整数矩阵 Q、K、V，以及长度为 n 的整数向量 W。\n请计算矩阵结果：(W · (Q × K^T)) × V，输出最终得到的 n 行 d 列矩阵。\n其中 K^T 是 K 的转置（d 行 n 列），W · M 表示把矩阵 M 的第 i 行全部乘上 W[i]。","ioFormat":"输入：\n第 1 行：两个正整数 n, d。\n接下来 n 行：每行 d 个整数，表示 Q。\n接下来 n 行：每行 d 个整数，表示 K。\n接下来 n 行：每行 d 个整数，表示 V。\n最后 1 行：n 个整数，表示 W。\n输出：\n共 n 行，每行 d 个整数（空格隔开），表示结果矩阵。","constraints":"【70% 部分分】：n <= 100, d <= 10（直接按括号从左往右暴力乘就能拿 70 分！）\n【100% 满分】：n <= 10^4, d <= 20，所有元素绝对值 <= 1000。","sampleIn":"3 2\n1 2\n3 4\n5 6\n10 10\n-20 -20\n30 30\n6 5\n4 3\n2 1\n4 0 -5","sampleOut":"480 240\n0 0\n-2200 -1100","sampleNote":"先算 K^T × V（2×2 小矩阵），再算 Q × (K^T × V)（3×2），最后把第 i 行乘上 W[i] 即可。","reflexSignal":"看到「矩阵连乘 + 两个维度极度不对称（n <= 10^4 极大，d <= 20 极小）」","reflexAction":"【矩阵乘法结合律换序降维】！\n- 傻算 (Q × K^T) × V：先产生 n×n（10^8 个数！）超大矩阵，必超时爆内存！\n- 换个括号 Q × (K^T × V)：先算 K^T × V（(d×n) × (n×d) = 极小的 d×d = 20×20 矩阵 M！），再算 Q × M（(n×d) × (d×d)），最后每行乘上 W[i]！\n计算量从 2×10^9 暴降到 4×10^6，瞬间 100 分！","analysis":["抓信号：n = 10000 极大，d = 20 极小！这是出题人明牌提示你“千万别生成 n×n 矩阵，要生成 d×d 矩阵”！","第一性原理：W 是给矩阵第 i 行整体乘一个数，满足数乘结合律，所以可以把乘 W[i] 挪到最后再乘！然后矩阵乘法满足 (Q × K^T) × V = Q × (K^T × V)。","写循环不迷糊口诀：M = K^T × V 里，K^T[i][k] 就是 K[k][i]，所以 M[i][j] = Σ(k=0..n-1) K[k][i] * V[k][j]！"],"bruteForce":"70% 数据 n <= 100, d <= 10：就算没想起换顺序，直接硬算 tmp = Q × K^T（100×100）再乘 W 再乘 V 也能稳稳拿 70 分！不过换顺序代码其实更短更简单！","pitfalls":["中间结果非常大（最大约 2×10^17），Q、K、V、W、M 和累加变量 sum 全部必须开 long long！","不要漏掉最后的 W[i] 乘法。"],"cppCode":"#include <iostream>\nusing namespace std;\n\nlong long Q[10005][25], K[10005][25], V[10005][25];\nlong long W[10005];\nlong long M[25][25]; // 存 K^T × V，只有 20×20 这么小！\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(0);\n\n    int n, d;\n    cin >> n >> d;\n    for (int i = 0; i < n; i++)\n        for (int j = 0; j < d; j++) cin >> Q[i][j];\n    for (int i = 0; i < n; i++)\n        for (int j = 0; j < d; j++) cin >> K[i][j];\n    for (int i = 0; i < n; i++)\n        for (int j = 0; j < d; j++) cin >> V[i][j];\n    for (int i = 0; i < n; i++) cin >> W[i];\n\n    // 第 1 步：先算超小矩阵 M = K^T × V（大小 d × d）\n    // 注意 K^T 的第 i 行第 k 列 就是 K[k][i]\n    for (int i = 0; i < d; i++) {\n        for (int j = 0; j < d; j++) {\n            long long sum = 0;\n            for (int k = 0; k < n; k++) {\n                sum += K[k][i] * V[k][j];\n            }\n            M[i][j] = sum;\n        }\n    }\n\n    // 第 2 步：算 Q × M，并在输出时直接把第 i 行乘上 W[i]\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < d; j++) {\n            long long sum = 0;\n            for (int p = 0; p < d; p++) {\n                sum += Q[i][p] * M[p][j];\n            }\n            if (j > 0) cout << \" \";\n            cout << sum * W[i];\n        }\n        cout << \"\\n\";\n    }\n\n    return 0;\n}"},{"id":"T2-11","level":"T2","exam":"第34次 (2024-06)","codeId":"202406-2","title":"矩阵重塑（其二）","category":"矩阵降维与周期循环节","tags":["一维映射","抓数据范围约束","轻量模拟"],"difficulty":2,"timeLimitMin":20,"statement":"给定初始 n 行 m 列的矩阵，接下来依次执行 t 次操作（下标均从 0 开始）：\n- 1 p q：把当前矩阵按行优先重塑为 p 行 q 列（保证 p*q = n*m）；\n- 2 0 0：把当前矩阵转置（行变列、列变行）；\n- 3 i j：输出当前矩阵第 i 行第 j 列的元素。","ioFormat":"输入：\n第 1 行：三个正整数 n, m, t。\n接下来 n 行：每行 m 个整数，表示初始矩阵。\n接下来 t 行：每行三个整数 op, a, b，表示一次操作。\n输出：\n每次遇到 op == 3，输出一行对应的矩阵元素。","constraints":"【80% 部分分】：t <= 100（全暴力模拟就能拿 80 分！）\n【100% 满分】：t <= 10^5，n × m <= 10^4，且题目特别保证：「操作 2（转置）的次数不超过 100 次」！","sampleIn":"3 2 5\n1 2\n3 4\n5 6\n3 1 0\n2 0 0\n3 1 0\n1 3 2\n3 1 0","sampleOut":"3\n2\n5","sampleNote":"原矩阵 3×2：(1,0)是3；转置变 2×3 为 [[1,3,5],[2,4,6]]，(1,0)是2；重塑回 3×2 为 [[1,3],[5,2],[4,6]]，(1,0)是5。","reflexSignal":"看到「总操作 t <= 10^5 很大，但某一种耗时的操作（如转置）题目特别限制了 <= 100 次」","reflexAction":"【紧盯数据范围，贵操作暴力、便宜操作 O(1)】！\n把矩阵始终存成一维数组 a[0 .. n*m-1]：\n- 操作 1（重塑）：一维顺序完全不变！只需改 n = p; m = q; —— O(1)！\n- 操作 3（查询）：直接输出 a[i * m + j] —— O(1)！\n- 操作 2（转置）：最多只出现 100 次！直接花 O(n*m) 新建临时数组 b，把旧 (i,j) 放到新 (j,i) 即 b[j * n + i] = a[i * m + j]，再交换 n 和 m！总运算 100 × 10^4 = 10^6，0.01 秒满分！","analysis":["抓信号：这道题是教你「读数据范围 = 找通关密码」的最佳案例！如果不看“转置次数 <= 100”，你可能会苦思冥想复杂的延迟标记；看一眼约束，立刻发现直接暴力转置就满分了！","第一性原理：承接 T1《矩阵重塑（其一）》，只要用一维数组存矩阵，重塑操作就是免费（0 耗时）的！","转置坐标公式（必背）：原矩阵是 n 行 m 列，第 i 行第 j 列下标是 i*m + j；转置后变成 m 行 n 列，原来的 (i, j) 跑到新矩阵的第 j 行第 i 列，新下标就是 j*n + i！"],"bruteForce":"80% 数据 t <= 100，就算把重塑也暴力重开二维数组也能拿 80 分！改用一维数组存，代码反而更短，直接拿 100 分！","pitfalls":["操作 3 的查询下标 i, j 是从 0 开始的，千万别按 1 开始写！","转置完别忘了把 b 拷回 a，并且交换 n 和 m（swap(n, m)）！"],"cppCode":"#include <iostream>\n#include <algorithm>\nusing namespace std;\n\nint a[10005]; // 始终用一维数组存当前矩阵\nint b[10005]; // 转置时用的临时数组\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(0);\n\n    int n, m, t;\n    cin >> n >> m >> t;\n    int total = n * m;\n    for (int i = 0; i < total; i++) {\n        cin >> a[i];\n    }\n\n    while (t--) {\n        int op, x, y;\n        cin >> op >> x >> y;\n\n        if (op == 1) {\n            // 重塑：一维顺序完全不变，只需改一下当前的行列数！O(1)\n            n = x;\n            m = y;\n        } else if (op == 2) {\n            // 转置：最多 100 次，直接暴力重排到 b 再拷回 a\n            // 原 (i, j) -> 转置后变成 (j, i)，新矩阵每行有 n 个元素\n            for (int i = 0; i < n; i++) {\n                for (int j = 0; j < m; j++) {\n                    b[j * n + i] = a[i * m + j];\n                }\n            }\n            for (int i = 0; i < total; i++) a[i] = b[i];\n            swap(n, m); // 记得交换行列数！\n        } else {\n            // 查询第 x 行第 y 列（0-based）！O(1)\n            cout << a[x * m + y] << \"\\n\";\n        }\n    }\n\n    return 0;\n}"},{"id":"T2-12","level":"T2","exam":"第35次 (2024-09)","codeId":"202409-2","title":"字符串变换","category":"矩阵降维与周期循环节","tags":["循环节取模","ASCII数组映射","getline防坑"],"difficulty":3,"timeLimitMin":25,"statement":"给定一个包含大小写字母、数字和空格的初始字符串 s（输入输出时两端都用 # 包裹）。\n给出 n 条单字符替换规则 #xy#，表示每次变换把字符 x 变成字符 y（没出现在规则左边的字符保持不变；题目保证规则是一一对应的单射，不会出现两个不同字符变成同一个字符）。\n接着有 m 次查询，每次给一个正整数 k，输出对初始字符串 s 连续执行 k 次变换后的结果。","ioFormat":"输入：\n第 1 行：形如 #s# 的字符串（注意 s 中间可能有空格！）。\n第 2 行：正整数 n。\n接下来 n 行：每行一个形如 #xy# 的 4 字符字符串（x 或 y 可能是空格！）。\n接着 1 行：正整数 m。\n最后 1 行：m 个正整数 k_1 .. k_m。\n输出：\n共 m 行，每行输出变换后的 #结果#。","constraints":"【80% 部分分】：m <= 10, k <= 100（直接暴力变换 k 次就能拿 80 分！）\n【100% 满分】：n <= 63，m <= 1000，k <= 10^9！","sampleIn":"#Hello World#\n6\n#HH#\n#e #\n# r#\n#re#\n#oa#\n#ao#\n3\n1 2 3","sampleOut":"#H llarWaeld#\n#HrlloeWo ld#\n#Hella Warld#","sampleNote":"e -> ' ' -> r -> e 构成长度 3 的循环；o <-> a 构成长度 2 的循环；变换 k 次等价于每个字符各自在自己的环里走 k % 环长 步！","reflexSignal":"看到「操作次数 k <= 10^9 极大 + 状态集合极小（只有 63 种字符）+ 映射是一一对应（单射）」","reflexAction":"【有限状态必成环 -> 找循环节取模（不用学难懂的倍增！）】！\n1. 用普通数组 char nxt[128] 存每个 ASCII 字符的下一跳（默认 nxt[c] = c）；\n2. 对每个字符 c(0..127)，沿着 nxt 一直跳直到跳回 c 自己，把沿途经过的字符全存进 string path[c] 里；\n3. 环长就是 path[c].size()！查询 k 次变换时，字符 c 变成 path[c][k % path[c].size()]，O(1) 一步到位！","analysis":["抓信号：k <= 10^9 绝对不能循环 k 次！但总共才 63 种字符，抽屉原理告诉你一个字符最多跳 63 步一定会绕回自己！","第一性原理：既然绕一圈（比如 3 步）就回到原点，那跳 1000000000 步和跳 1000000000 % 3 = 1 步的结果一模一样！这就是消除重复计算！","读入超级大坑：初始串和规则里都包含「空格」！绝对不能用 cin >>，必须用 getline(cin, line)！并且 cin >> n 之后，必须写一行 getline 吃掉行尾残留的回车符！"],"bruteForce":"80% 数据 k <= 100！如果考场一时没想到找环，直接对每个查询写个 for(step=0; step<k; step++) 把字符串每个字符换成 nxt[c]，10 行代码先稳稳收下 80 分！","pitfalls":["cin >> n 后面紧跟 getline 时，如果不先吃掉换行符，下一个 getline 会读进一个空串导致全崩！推荐写 string dummy; getline(cin, dummy);（比 cin.ignore() 更防 Windows \\r\\n 坑）。","注意字符串里的字符可能是空格，不要把空格当分隔符跳过。"],"cppCode":"#include <iostream>\n#include <string>\nusing namespace std;\n\nchar nxt[128];    // nxt[c] 表示字符 c 变换 1 次后变成什么字符\nstring path[128]; // path[c] 存字符 c 的整个循环轨迹：第 0 步, 第 1 步, ...\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(0);\n\n    // 1. 读初始字符串 #s#（因为有空格，必须用 getline）\n    string line;\n    getline(cin, line);\n    // 去掉 Windows 下可能残留的 '\\r'\n    if (!line.empty() && line.back() == '\\r') line.pop_back();\n    string s = line.substr(1, line.size() - 2); // 剥掉首尾的 '#'\n\n    // 先默认每个字符变换后都是它自己\n    for (int c = 0; c < 128; c++) nxt[c] = (char)c;\n\n    // 2. 读 n 条规则\n    int n;\n    cin >> n;\n    string dummy;\n    getline(cin, dummy); // 吃掉数字 n 后面的换行符！非常关键！\n\n    for (int i = 0; i < n; i++) {\n        string rule;\n        getline(cin, rule);\n        // rule 形如 \"#xy#\"，下标 1 是 x，下标 2 是 y\n        char x = rule[1], y = rule[2];\n        nxt[(int)x] = y;\n    }\n\n    // 3. 预处理每个字符的循环节轨迹（最多 63 步必然回到起点）\n    for (int c = 0; c < 128; c++) {\n        char cur = (char)c;\n        do {\n            path[c] += cur;      // 记录当前步的字符\n            cur = nxt[(int)cur]; // 跳到下一步\n        } while (cur != (char)c);\n    }\n\n    // 4. 回答 m 次查询，每次用 k % 周期长度 O(1) 查表\n    int m;\n    cin >> m;\n    while (m--) {\n        long long k;\n        cin >> k;\n        cout << '#';\n        for (int i = 0; i < (int)s.size(); i++) {\n            int c = (int)s[i];\n            int cycle = (int)path[c].size(); // 该字符的循环周期\n            cout << path[c][k % cycle];\n        }\n        cout << \"#\\n\";\n    }\n\n    return 0;\n}"},{"id":"T2-13","level":"T2","exam":"第27次 (2022-09)","codeId":"202209-2","title":"何以包邮？","category":"基础DP(背包)与数论","tags":["0-1背包","逆向转化","倒序循环"],"difficulty":3,"timeLimitMin":25,"statement":"购物车里有 n 本书，第 i 本书价格为 a[i] 元（所有书总价 sum >= x）。\n满 x 元才能包邮。你想从购物车里选出一部分书（也可以全买），使得买下的书总价「大于等于 x」的同时尽可能「便宜」。\n请输出满足包邮条件的最小花费。","ioFormat":"输入：\n第 1 行：两个正整数 n, x。\n接下来 n 行：每行一个正整数 a[i]。\n输出：\n一个正整数，表示满 x 元包邮的最小花费。","constraints":"【70% 部分分】：n <= 15（2^15 = 32768，直接枚举买/不买就能拿 70 分！）\n【100% 满分】：1 <= n <= 30，a[i] <= 10^4，总价 sum <= 3×10^5。","sampleIn":"4 100\n20\n90\n60\n60","sampleOut":"110","sampleNote":"买 20 + 90 = 110 满足 >= 100 且最便宜。等价思路：总价 230，最多能删掉 230 - 100 = 130 元的书，选出最接近 130 的组合是 60+60=120，剩下 230 - 120 = 110！","reflexSignal":"看到「从 n 个物品里每个选或不选（0-1），凑出最接近某个目标和」+ n <= 30, 总和 <= 3×10^5","reflexAction":"【标准 0-1 背包母题】！\n逆向转化一下更好写：\n总价 sum 固定，要让「留下的尽量少（>= x）」 ⇔ 让「删掉的尽量多（<= sum - x）」！\n令背包容量 cap = sum - x，每本书体积和价值都是 a[i]：\nfor (每本书 v)\n  for (j = cap; j >= v; j--)  // 0-1背包必倒序！\n    dp[j] = max(dp[j], dp[j - v] + v);\n答案 = sum - dp[cap]！\n（顺便记一句：如果是 2025.03 T2《机器人饲养指南》那种每天数量可重复选的“完全背包”，只需把内层 j 改成正序 for(j=v; j<=n; j++)！）","analysis":["抓信号：70% 数据 n <= 15（暴搜/二进制枚举 2^15 = 32768 直接 70 分！）；满分 n = 30，2^30 = 10^9 会超时，但所有书的价格总和只有 30 × 10000 = 3×10^5，非常适合开一维 dp[300005] 数组！","第一性原理：0-1 背包问的是「容量不超过 cap 时，最多能装多大价值」。题目要买 >= x 最小，反过来就是“删掉 <= sum - x 最大”，直接套进最标准的 0-1 背包模板，零变形！","背死一条铁律：每件物品只能选 1 次（0-1 背包）→ 内层容量 j 必须从大到小【倒序】循环；物品可以无限选（完全背包）→ 内层容量 j 从小到大【正序】循环！"],"bruteForce":"考场如果一时忘了背包：用位运算二进制枚举拿 70 分！for(int mask=0; mask < (1<<n); mask++) 累加选中的书价格，>= x 就更新最小值（n<=15 稳过 70 分！）。不过 0-1 背包只有 5 行代码，必须拿下 100 分！","pitfalls":["0-1 背包内层循环写成正序会导致同一本书被重复删多次，答案直接全错！一定要 j = cap; j >= v; j--！","dp 数组大小要开到最大总价 300005（30 × 10000），别开成 10005 越界！"],"cppCode":"#include <iostream>\n#include <algorithm>\nusing namespace std;\n\nint a[35];\nint dp[300005]; // dp[j] 表示：删掉总价不超过 j 的书，最多能删掉多少钱\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(0);\n\n    int n, x;\n    cin >> n >> x;\n\n    int sum = 0;\n    for (int i = 0; i < n; i++) {\n        cin >> a[i];\n        sum += a[i];\n    }\n\n    // 逆向转化：留下的 >= x 且最小  <=>  删掉的 <= (sum - x) 且最大！\n    int cap = sum - x;\n\n    // 标准 0-1 背包模板（5 行核心代码）\n    for (int i = 0; i < n; i++) {\n        int v = a[i]; // 第 i 本书的价格（既是体积也是价值）\n        // 每本书只能删 1 次，所以必须【倒序】从 cap 循环到 v！\n        for (int j = cap; j >= v; j--) {\n            dp[j] = max(dp[j], dp[j - v] + v);\n        }\n    }\n\n    // 最小花费 = 总价 - 最多能删掉的钱\n    cout << sum - dp[cap] << \"\\n\";\n    return 0;\n}"},{"id":"T2-14","level":"T2","exam":"第32次 (2023-12)","codeId":"202312-2","title":"因子化简","category":"基础DP(背包)与数论","tags":["质因数分解","试除法sqrt(n)","long long防溢出"],"difficulty":2,"timeLimitMin":15,"statement":"任意正整数 n 可以唯一分解为素因子的幂乘积：n = p1^t1 × p2^t2 × ... × pm^tm。\n给定阈值 k（k > 1），把所有指数 t_i < k 的素因子全部删掉，只保留指数 t_i >= k 的项相乘（若全删光则结果为 1）。\n共有 q 次查询，每次给 n 和 k，输出化简后的结果。","ioFormat":"输入：\n第 1 行：正整数 q，表示查询次数。\n接下来 q 行：每行两个正整数 n, k。\n输出：\n共 q 行，每行一个整数，表示化简结果。","constraints":"【80% 部分分】：n <= 10^5。\n【100% 满分】：q <= 10，2 <= n <= 10^10，2 <= k <= 10。","sampleIn":"3\n2155895064 3\n2 2\n10000000000 10","sampleOut":"2238728\n1\n10000000000","sampleNote":"2155895064 = 2^3 × 3^2 × 23^4 × 107^1，删掉指数 <3 的 3^2 和 107^1，剩下 2^3 × 23^4 = 2238728。","reflexSignal":"看到「素因子 / 质因数分解 / 幂次筛选」+ n <= 10^10 ~ 10^12","reflexAction":"【O(sqrt(n)) 试除法质因数分解（15 行必背模板，白送 100 分）】！\n1. 用 for (long long i = 2; i * i <= x; i++) 枚举因子；\n2. 只要 x % i == 0，说明 i 一定是质因子（合数早被前面小质数除干了！），用 while (x % i == 0) 一边把 i 除干净，一边统计指数 cnt 和连乘积 prod；\n3. 如果 cnt >= k，就 ans *= prod！\n4. 注意：n = 10^10 时 sqrt(n) 只有 10^5，10 次查询总共才 10^6 次循环，秒过！","analysis":["抓信号：n 高达 10^10（必须开 long long！），但不要被 10^10 吓住——任何数最多只有 1 个大于 sqrt(n) 的质因子（且它的指数一定是 1），所以只需要试除到 i * i <= x，最多循环 10^5 次！","第一性原理：为什么不用先写素数筛？因为我们是从 2 开始从小到大试除，每遇到一个因子 i 就用 while 把它除干净，所以后面遇到合数（如 4、6、9）时，它的质因子早就被除光了，绝对不可能再整除 x！","如果循环结束后 x > 1，说明剩下了一个大质因子且指数为 1（因为本题 k >= 2，指数 1 肯定 < k 会被删掉；写上 if (x > 1 && 1 >= k) ans *= x 更通用）。"],"bruteForce":"直接背熟这 12 行试除法模板就是满分，比写任何暴力都短！","pitfalls":["n、i、ans、prod 必须全部开 long long！如果 i 开成 int，i * i 在 i=50000 时就会溢出变成负数导致死循环！","不要漏掉 q 次查询每次重置 ans = 1。"],"cppCode":"#include <iostream>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(0);\n\n    int q;\n    cin >> q;\n\n    while (q--) {\n        long long n;\n        int k;\n        cin >> n >> k;\n\n        long long ans = 1; // 存放最终保留下来的乘积（全删光时正好是 1）\n        long long x = n;\n\n        // 标准 O(sqrt(n)) 试除法质因数分解！注意 i 必须是 long long 防 i*i 溢出\n        for (long long i = 2; i * i <= x; i++) {\n            if (x % i == 0) {\n                int cnt = 0;        // 统计质因子 i 的指数\n                long long prod = 1; // 顺便把 i^cnt 乘出来，省得后面写 pow\n                while (x % i == 0) {\n                    x /= i;\n                    cnt++;\n                    prod *= i;\n                }\n                // 只有指数 >= k 才保留\n                if (cnt >= k) {\n                    ans *= prod;\n                }\n            }\n        }\n\n        // 如果最后还剩一个大于 sqrt(n) 的质因子，它的指数一定是 1\n        if (x > 1 && 1 >= k) {\n            ans *= x;\n        }\n\n        cout << ans << \"\\n\";\n    }\n\n    return 0;\n}"}],"stages":[{"id":"S1","title":"阶段 1 · 建立底层认知与条件反射底座","timeRange":"0:00 ~ 0:45（45 分钟）","minutes":45,"goal":"打通「第一性原理 + 1秒10^8法则 + 4步审题流」，3 分钟扫完 C++ 语法急救卡，先盲刷 1 轮条件反射雷达。","problemIds":[],"checklist":["精读「第一性原理」页，牢记 C++ 1 秒能跑 10^8 次运算","看懂「急救语法卡」里的 map / set / pair+sort / getline 吃回车","通读 12 条黄金条件反射触发雷达（先混个眼熟）"],"coachHint":"45 分钟一到立刻切阶段 2，别在概念页停留太久！"},{"id":"S2","title":"阶段 2 · T1 六大母题全通关（稳锁 100 分！）","timeRange":"0:45 ~ 2:45（2 小时）","minutes":120,"goal":"6 道近年 T1 每道限时 15~20 分钟，练到手熟、零低级失误，彻底把保底 100 分锁进保险箱。","problemIds":["T1-01","T1-02","T1-03","T1-04","T1-05","T1-06"],"checklist":["拿下 T1-01《田地丈量》（二维拆一维区间交集 + 负数）","拿下 T1-02《重复局面》（8行拼成1个string + map计数）","拿下 T1-03《仓库规划》（三重循环 + bool标记 + break）","拿下 T1-04《词频统计》（普通数组桶 + 局部 seen 去重）","拿下 T1-05《矩阵重塑（其一）》（一维数组线性存矩阵）","拿下 T1-06《密码》（ASCII桶 int cnt[128] + 多条件分支）"],"coachHint":"完成本阶段后，点顶部「汇报给教练」，让我抽查你 3 个 T1 致命坑点再继续！"},{"id":"S3","title":"阶段 3 · T2 王牌提分三件套（前缀和 + 差分 + 二分贪心）","timeRange":"2:45 ~ 5:45（3 小时）","minutes":180,"goal":"攻克 CCF T2 命中率超过 50% 的三大核心模板！每题先想 5 分钟暴力保底，再看 10 分钟满分优化，绝不死磕超过 25 分钟。","problemIds":["T2-01","T2-02","T2-03","T2-04","T2-05","T2-06","T2-07"],"checklist":["前缀和三连：T2-01 邻域均值（二维前缀和）、T2-02 坐标变换（前缀积+和）、T2-03 梦境巡查（前后缀最大）","差分二连：T2-04 出行计划（区间反推差分）、T2-05 非零段划分（10行神技差分）","二分与贪心：T2-06 垦田计划（最大值最小二分）、T2-07 训练计划（顺推+逆推）"],"coachHint":"本阶段含金量最高！学完务必回来找我做 5 道「看题秒判考点」随机抽查！"},{"id":"S4","title":"阶段 4 · T2 思维降维与兜底模板（STL / 矩阵 / 周期 / DP / 数论）","timeRange":"5:45 ~ 8:45（3 小时）","minutes":180,"goal":"补齐 CCF 独有的思维转换题型（稀疏枚举、矩阵换序、循环节）以及 0-1背包/质因数分解 必背模板。","problemIds":["T2-08","T2-09","T2-10","T2-11","T2-12","T2-13","T2-14"],"checklist":["STL与稀疏枚举：T2-08 相似度计算（set交并）、T2-09 寻宝大冒险（纯数组枚举树）","矩阵与周期：T2-10 矩阵运算（换结合律顺序）、T2-11 矩阵重塑其二（抓<=100约束）、T2-12 字符串变换（循环节）","DP与数论：T2-13 何以包邮（0-1背包倒序）+ 对比完全背包正序、T2-14 因子化简（试除法）"],"coachHint":"学完立刻回来找我汇报！此时 20 道真题已全覆盖，准备最后 1 小时收网！"},{"id":"S5","title":"阶段 5 · 盲测条件反射大考 + 薄弱回炉 + 模板封箱","timeRange":"8:45 ~ 10:00（1 小时 15 分钟）","minutes":75,"goal":"把「条件反射实验室」26 张盲测卡全部刷到 30 秒内秒反应，重点回炉刚才卡壳的 3~4 道题，最后默看一遍 8 大模板和 10 条保命清单。","problemIds":[],"checklist":["「条件反射实验室」26 张闪卡 30 秒盲测，命中率冲到 >= 90%","挑出你标记为「会暴力 / 薄弱」的 3 道 T2，不看答案盲敲一遍核心循环","通读「万能模板页」里的网格 BFS + 完全背包模板和 10 条考前保命 CheckList"],"coachHint":"最后 15 分钟不要再开新题！合上电脑放松大脑，带着清晰的条件反射稳稳拿下 200 分！"}],"complexityTable":[{"range":"n <= 20","maxComp":"O(2^n) 指数暴力 / 暴搜","tip":"如《何以包邮》70%部分分 n<=15，二进制枚举/DFS 直接过"},{"range":"n <= 100","maxComp":"O(n^3) ~ O(n^4)","tip":"T1 绝大多数和 T2 的 70% 部分分都在这里！直接多层循环暴力"},{"range":"n <= 1,000 ~ 3,000","maxComp":"O(n^2)","tip":"双重循环（10^6 ~ 9×10^6 次）稳过，如《仓库规划》《寻宝大冒险》"},{"range":"n <= 10^5 ~ 5×10^5","maxComp":"O(n) 或 O(n log n)","tip":"T2 满分的标准水位！绝不能写双重循环！必是前缀和/差分/二分/排序/哈希/桶"},{"range":"n <= 10^9 ~ 10^12","maxComp":"O(sqrt(n)) 或 O(log n) 或 O(1)","tip":"绝对不能循环到 n！必是质因数分解 sqrt(n)、二分 log n、循环节取模、或数学公式"}],"reflexTriggers":[{"id":"R1","signal":"二维网格 + 反复求每个点周围半径 r 正方形/矩形的和","pattern":"二维前缀和","skeleton":"s[i][j] = a + s[i-1][j] + s[i][j-1] - s[i-1][j-1];\nsum = s[x2][y2] - s[x1-1][y2] - s[x2][y1-1] + s[x1-1][y1-1];","linkProblem":"T2-01"},{"id":"R2","signal":"m 次查询区间 [l, r] 的累积和/累积积/可合并变换（n, m <= 10^5）","pattern":"一维前缀和 / 前缀积","skeleton":"preSum[i] = preSum[i-1] + x;  // 区间和 = preSum[r] - preSum[l-1]\npreMul[i] = preMul[i-1] * k;  // 区间积 = preMul[r] / preMul[l-1]","linkProblem":"T2-02"},{"id":"R3","signal":"依次枚举“把第 k 个元素删掉/清零”，求剩下整体的最大值或最小值（n <= 10^5）","pattern":"前缀最值 + 后缀最值","skeleton":"preMax[i] = max(preMax[i-1], c[i]);\nsufMax[i] = max(sufMax[i+1], c[i]);\nans[k] = max(preMax[k-1], sufMax[k] + delta);","linkProblem":"T2-03"},{"id":"R4","signal":"大量区间 [L, R] 整体加 1 + 最后查询每个点的值 / 找覆盖最多的点（n <= 10^5）","pattern":"一维差分数组 + 前缀和还原","skeleton":"if (L <= R) { d[L]++; d[R + 1]--; }\n// 全部标记完后做一遍前缀和：\nfor (int i = 1; i <= MAXV; i++) d[i] += d[i - 1];","linkProblem":"T2-04"},{"id":"R5","signal":"选阈值 p 过滤数组（< p 归零），求最优 p 使某指标最大，且值域 <= 10^5","pattern":"值域差分（换视角算每个元素对哪些 p 有贡献）","skeleton":"if (prev < x) { d[prev + 1]++; d[x + 1]--; }\n// 再对 d[1..maxVal] 求前缀和取 max","linkProblem":"T2-05"},{"id":"R6","signal":"在预算/资源 m 限制下，求「最大值的最小」或「最小值的最大」","pattern":"二分答案（验证 mid 可不可行）","skeleton":"while (l < r) {\n  long long mid = (l + r) / 2;\n  if (check(mid) <= m) r = mid; else l = mid + 1;\n}","linkProblem":"T2-06"},{"id":"R7","signal":"有前置依赖关系，且题目保证前置编号 p[i] < i，求最早/最晚时间","pattern":"天然拓扑序：顺推 + 逆推贪心","skeleton":"// 顺推 1..m 算最早；逆推 m..1 儿子催爸爸：\nlat[p[i]] = min(lat[p[i]], lat[i] - t[p[i]]);","linkProblem":"T2-07"},{"id":"R8","signal":"大地图 L <= 10^9 开不下数组，但有效点只有 n <= 1000 个，且目标必含某个有效点","pattern":"逆向枚举有效点 + 局部小数组重建","skeleton":"// 绝不开 A[L][L]！枚举每个有效点作起点，\n// 把落入小框里的其他点映射进局部小数组 sub[55][55]","linkProblem":"T2-09"},{"id":"R9","signal":"矩阵连乘中维度极度不对称（如 n = 10^4 极大，d = 20 极小）","pattern":"矩阵乘法结合律换序（先算小的 d×d）","skeleton":"// (Q × K^T) × V 必炸 n×n\n// 改为 Q × (K^T × V)：先算 M = K^T × V (仅 d×d！)","linkProblem":"T2-10"},{"id":"R10","signal":"操作次数 k <= 10^9 极大，但状态总数极少（如 63 个字符）且一一映射","pattern":"有限状态必成环 -> 找循环节取模","skeleton":"// 对每个字符模拟绕回自己记录轨迹 path[c]\nchar res = path[c][k % path[c].size()];","linkProblem":"T2-12"},{"id":"R11","signal":"选物品凑最接近目标和 / 预算内收益最大（n 小、总和或容量 <= 3×10^5）","pattern":"一维背包 DP（0-1 倒序，完全正序）","skeleton":"// 0-1背包(选1次): for (int j = cap; j >= v; j--) dp[j] = max(dp[j], dp[j-v]+w);\n// 完全背包(无限选): for (int j = v; j <= cap; j++) dp[j] = max(dp[j], dp[j-v]+w);","linkProblem":"T2-13"},{"id":"R12","signal":"质因数分解 / 素因子幂次（n <= 10^12）；或网格走不超过 k 步能到多少格子","pattern":"试除法 O(sqrt(n)) / 网格队列 BFS","skeleton":"for (long long i = 2; i * i <= x; i++) while (x % i == 0) { x /= i; cnt++; }\n// 网格步数限制 -> queue 存 {x, y, step} + vis[x][y]","linkProblem":"T2-14"}],"flashcards":[{"id":"FC-01","source":"T1-01 《田地丈量》","problemId":"T1-01","prompt":"给 n <= 100 个矩形 (x1,y1)~(x2,y2)（含负数坐标），求它们与目标矩形 (0,0)~(a,b) 的重叠总面积。","options":["拆成 x、y 一维区间求交再相乘","二维前缀和","二分答案","差分数组"],"answer":0,"keywords":"「矩形重叠面积」+「含负数坐标」","bruteNote":"本题 O(n) 直接满分。","reflexExplain":"dx = max(0LL, min(x2, a) - max(x1, 0LL))，dy 同理，面积 += dx * dy。千万别写十几种 if-else 讨论位置！"},{"id":"FC-02","source":"T1-02 《重复局面》","problemId":"T1-02","prompt":"依次输入 n <= 100 个 8×8 字符棋盘，每次输出当前棋盘是第几次出现。","options":["二维前缀和","8行拼成1个 string + map<string,int> 计数","BFS 搜棋盘","矩阵转置"],"answer":1,"keywords":"「8×8 网格整体判重」+「第几次出现」","bruteNote":"不会 map 也能把 64 字符 string 存数组暴力往前比，照样 100 分。","reflexExplain":"把 8 行 += 拼成 1 个长度 64 的 string，扔进 map<string, int> 里直接 ++cnt[board]！"},{"id":"FC-03","source":"T1-03 《仓库规划》","problemId":"T1-03","prompt":"n <= 1000 个仓库各有 m <= 10 维坐标，为每个仓库找编号最小且每一维都严格大于它的上级仓库。","options":["二分答案","三重循环暴力 + bool标记 + 找到立刻break","完全背包 DP","拓扑排序"],"answer":1,"keywords":"「n<=1000, m<=10」+「编号最小且全部维度严格大于」","bruteNote":"n × n × m = 10^7 << 10^8，暴力就是满分！","reflexExplain":"先算复杂度 10^7 稳过！j 从 1 到 n 顺序枚举，用 bool ok 检查全部 m 维，找到第一个立刻 break 就是编号最小的。"},{"id":"FC-04","source":"T1-04 《词频统计》","problemId":"T1-04","prompt":"n <= 100 篇文章，单词已编号为 1..m (m <= 100)，统计每个单词出现在多少篇文章里，以及总共出现几次。","options":["tot[w]++ 总计数 + 每篇局部 bool seen[105] 去重算篇数","二维差分","质因数分解","前缀积"],"answer":0,"keywords":"「编号 1..100」+「篇数(单篇去重) vs 总次数」","bruteNote":"O(总词数) 直接满分。","reflexExplain":"编号 <= 100 直接当数组下标！每篇文章循环内开一个 bool seen[105] = {} 自动清零，第一次见到 w 才给 doc[w]++！"},{"id":"FC-05","source":"T1-05 《矩阵重塑（其一）》","problemId":"T1-05","prompt":"把 n×m 矩阵按行优先顺序重塑为 p×q 矩阵并输出（n*m = p*q <= 10^4）。","options":["矩阵乘法换序","不用二维数组！直接一维数组读入，按每行 q 个输出 a[i*q+j]","网格 BFS","差分数组"],"answer":1,"keywords":"「行优先改变矩阵形状」","bruteNote":"一维线性化 10 行直接满分。","reflexExplain":"矩阵按行优先展开本来就是一条一维线，直接存 a[0..n*m-1]，输出 a[i*q + j] 即可！"},{"id":"FC-06","source":"T1-06 《密码》","problemId":"T1-06","prompt":"检查密码字符串是否长度>=6、同时含字母/数字/特殊字符(*#)、且无任意字符出现超过 2 次，输出安全档位 2/1/0。","options":["循环节取模","3个 bool 开关 + int cnt[128] ASCII计数桶","0-1 背包","二分答案"],"answer":1,"keywords":"「包含多类字符」+「单字符频次上限 <= 2」","bruteNote":"O(len) 一遍扫完满分。","reflexExplain":"ASCII 字符范围 0~127，用普通数组 int cnt[128] = {} 当桶计数，彻底省掉 map！"},{"id":"FC-07","source":"T2-01 《邻域均值》","problemId":"T2-01","prompt":"n <= 600 的二维灰度图，求有多少像素满足：周围半径 r <= 100 正方形邻域内像素平均值 <= t。","options":["二维前缀和 + 乘法判均值 sum <= t * cnt","一维差分","质因数分解","顺逆推贪心"],"answer":0,"keywords":"「n<=600, r<=100」+「反复求二维子矩形区域和」","bruteNote":"四重循环暴力稳拿 70 分（70% 数据 n<=100, r<=10）。","reflexExplain":"O(n^2 r^2) 超时 -> 立刻二维前缀和 O(1) 算任意子矩阵和！切记用 sum <= t * cnt 避开除法精度坑！"},{"id":"FC-08","source":"T2-02 《坐标变换（其二）》","problemId":"T2-02","prompt":"n <= 10^5 个坐标拉伸(×k)或旋转(+θ)操作，m <= 10^5 次查询点 (x,y) 经过第 l 到 r 个操作后的坐标。","options":["网格 BFS","前缀积(拉伸倍数) + 前缀和(旋转角度)","0-1 背包","矩阵转置"],"answer":1,"keywords":"「m <= 10^5 次查询区间 [l, r] 复合操作」+「拉伸与旋转独立」","bruteNote":"直接 for(l..r) 模拟居然白送 80 分！","reflexExplain":"拉伸只乘模长（前缀积 K[r]/K[l-1]），旋转只加角度（前缀和 Th[r]-Th[l-1]），O(1) 回答每次查询！"},{"id":"FC-09","source":"T2-03 《梦境巡查》","problemId":"T2-03","prompt":"n <= 10^5 站顺次耗能 a[i]、补给 b[i]。依次问：若第 k 站补给 b[k] 失效变 0，出发最少带多少初始能量保证全程 >= 0？","options":["前缀和算累计亏空 + 前缀最大 preMax + 后缀最大 sufMax","二分答案","set 交并集","质因数分解"],"answer":0,"keywords":"「依次枚举删掉/清零第 k 个元素求全局最值」+「n <= 10^5」","bruteNote":"对每个 k 从头模拟一遍 O(n^2) 稳拿 60~70 分。","reflexExplain":"b[k] 变 0 对前段 [0..k-1] 无影响，对后段 [k..n] 亏空整体 +b[k]，答案就是 max(preMax[k-1], sufMax[k] + b[k])！"},{"id":"FC-10","source":"T2-04 《出行计划》","problemId":"T2-04","prompt":"n <= 10^5 个计划要求在 t 时刻持有有效核酸（q+k <= t <= q+k+c-1），m <= 10^5 次问在 q 时刻做核酸满足几个计划（值域 <= 2×10^5）。","options":["反推每个计划合法的 q 区间 [L,R] + 一维差分数组 + 前缀和还原","二分答案","0-1 背包","循环节取模"],"answer":0,"keywords":"「n,m <= 10^5」+「区间条件满足计数」+「时间值域 2×10^5」","bruteNote":"对每个 q 扫全部 n 个计划 O(nm) 稳拿 70 分。","reflexExplain":"不等式移项得 q ∈ [t-k-c+1, t-k]，给差分数组 d[L]++, d[R+1]--，最后做一遍前缀和即可 O(1) 查每个 q！"},{"id":"FC-11","source":"T2-05 《非零段划分》","problemId":"T2-05","prompt":"长度 n <= 5×10^5 的数组（元素 <= 10000），选一个阈值 p 把所有 < p 的数变 0，求最多能划分出多少个连续非零段。","options":["值域差分：只要 a[i-1] < a[i]，就 d[a[i-1]+1]++, d[a[i]+1]--","矩阵乘法换序","set 去重","完全背包"],"answer":0,"keywords":"「选阈值 p 把 <p 变 0 求最大段数」+「n 很大但值域 <= 10000」","bruteNote":"枚举每个 p 扫数组 O(n * maxA) 稳拿 70 分。","reflexExplain":"位置 i 成为非零段开头 ⇔ a[i-1] < p <= a[i]！反过来算每个上升台阶给区间 [a[i-1]+1, a[i]] 贡献 +1，10 行差分秒杀！"},{"id":"FC-12","source":"T2-06 《垦田计划》","problemId":"T2-06","prompt":"n <= 10^5 块田耗时 t[i]，每减 1 天花 c[i] 资源（最低减到 k）。总资源 m <= 10^9，求全部田完工（最大耗时）最少几天？","options":["二维前缀和","二分答案（猜目标天数 mid，算需要资源 <= m）","质因数分解","循环节取模"],"answer":1,"keywords":"「总资源 m 限制」+「最大耗时尽可能小（最大值最小）」","bruteNote":"从大到小线性试目标天数稳拿 70 分。","reflexExplain":"「最大值最小」是二分答案的头号条件反射信号！猜 mid 天完工，need = Σ max(0, t[i]-mid)*c[i]，若 need <= m 就往小压！"},{"id":"FC-13","source":"T2-07 《训练计划》","problemId":"T2-07","prompt":"n 天内完成 m <= 100 个科目，每个耗时 t[i]，前置依赖 p[i]（保证 0 <= p[i] < i）。求每个科目的最早和最晚开始时间。","options":["顺推(1..m)算最早 + 逆推(m..1)儿子限制爸爸算最晚","二分答案","0-1 背包","二维前缀和"],"answer":0,"keywords":"「前置依赖且保证 p[i] < i」+「最早和最晚开始时间」","bruteNote":"先顺推输出最早开始时间即可保底拿一半分。","reflexExplain":"p[i] < i 说明编号天然排好序！根本不用建图，从前往后推最早，若全能完成再从后往前 lat[p[i]] = min(..., lat[i] - t[p[i]])！"},{"id":"FC-14","source":"T2-08 《相似度计算》","problemId":"T2-08","prompt":"两篇英文文章各有最多 10^4 个单词，忽略大小写，分别输出两篇文章不同单词集合的交集大小和并集大小。","options":["差分数组","全转小写 + 两个 set<string> 存词 + count算交集 + 容斥算并集","质因数分解","矩阵重塑"],"answer":1,"keywords":"「忽略大小写」+「去重后求交集和并集大小」","bruteNote":"80% 数据 n, m <= 100，纯数组手动去重也能拿 80 分。","reflexExplain":"白送 100 分！大写字母 += 32 转小写，塞进 s1, s2 两个 set，遍历 s1 查 s2.count(w)，并集 = s1.size() + s2.size() - inter！"},{"id":"FC-15","source":"T2-09 《寻宝！大冒险！》","problemId":"T2-09","prompt":"超大地图 L <= 10^9 里只有 n <= 1000 棵树；小藏宝图大小 S <= 50 且左下角必有树。问地图里有几处与藏宝图完全吻合？","options":["开 L×L 大二维数组暴力扫描","只枚举 n 棵树作为左下角 + 重建局部小数组 sub[55][55] 比对","二分答案","一维差分"],"answer":1,"keywords":"「大地图 L=10^9 开不下」+「点很少 n<=1000」+「左下角必是树」","bruteNote":"20% 数据 L<=50 可开大数组；但逆向枚举直接 25 行拿 100 分。","reflexExplain":"大地图开不下但树只有 1000 棵！直接枚举每棵树作候选左下角，扫一遍落入 [x, x+S]×[y, y+S] 的树填进 sub[55][55] 与 B 逐格比对！"},{"id":"FC-16","source":"T2-10 《矩阵运算》","problemId":"T2-10","prompt":"给三个 n×d 矩阵 Q, K, V（n <= 10^4 极大，d <= 20 极小）和向量 W，求 (W · (Q × K^T)) × V。","options":["先硬算 Q × K^T 得 n×n 矩阵再乘 V","用矩阵结合律先算 K^T × V（仅 d×d 大小！），再被 Q 左乘并乘 W[i]","二分答案","网格 BFS"],"answer":1,"keywords":"「矩阵连乘」+「n <= 10^4 极大，d <= 20 极小」","bruteNote":"70% 数据 n<=100, d<=10，硬算 n×n 可稳拿 70 分。","reflexExplain":"维度极度不对称必考结合律换序！先算 M = K^T × V 只有 20×20，复杂度 O(n d^2) 秒过，全程必须开 long long！"},{"id":"FC-17","source":"T2-11 《矩阵重塑（其二）》","problemId":"T2-11","prompt":"矩阵总元素 n*m <= 10^4，t <= 10^5 次操作（重塑 / 转置 / 单点查询），特别保证「转置操作不超过 100 次」。","options":["一维数组存矩阵：重塑 O(1) 改行列、查询 O(1) 算下标、转置 <=100 次直接暴力重建","二维前缀和","二分答案","0-1 背包"],"answer":0,"keywords":"「总操作 10^5，但转置次数特别限制 <= 100」","bruteNote":"80% 数据 t <= 100，纯模拟稳拿 80 分。","reflexExplain":"永远紧盯数据范围里的特殊限制！用一维数组存元素，重塑只需改 n,m，查询 a[x*m+y]，<=100 次转置直接 O(nm) 重建总计仅 10^6 次！"},{"id":"FC-18","source":"T2-12 《字符串变换》","problemId":"T2-12","prompt":"63 种字符构成一一对应的替换规则（单射），m 次询问对字符串连续变换 k <= 10^9 次后的结果。","options":["对每个字符找循环节周期 len，查询直接 k % len 查表 O(1)","二维前缀和","0-1 背包","二分答案"],"answer":0,"keywords":"「变换次数 k <= 10^9 极大」+「字符集仅 63 种且为单射」","bruteNote":"80% 数据 k <= 100，直接循环替换 k 次稳拿 80 分！","reflexExplain":"有限单射必成环！每个字符最多跳 63 次必回起点，提前存下轨迹 path[c]，查询直接 path[c][k % path[c].size()]！"},{"id":"FC-19","source":"T2-13 《何以包邮？》","problemId":"T2-13","prompt":"n <= 30 本书各有价格 a[i] <= 10^4，选若干本使总价 >= x 且尽量便宜（求最小花费）。","options":["转化为删掉 <= sum-x 且最多 -> 0-1 背包（倒序循环）","完全背包（正序循环）","前缀和","试除法"],"answer":0,"keywords":"「n <= 30 每件选或不选」+「凑最接近目标和」+「总和 <= 3×10^5」","bruteNote":"70% 数据 n <= 15，二进制枚举 2^15 直接拿 70 分！","reflexExplain":"留下的 >= x 最小 ⇔ 删掉的 <= sum - x 最大！直接套 5 行 0-1 背包模板，容量 j 必须倒序！"},{"id":"FC-20","source":"T2-14 《因子化简》","problemId":"T2-14","prompt":"q <= 10 次查询，给正整数 n <= 10^10 和阈值 k，将 n 质因数分解后删掉指数 < k 的素因子，输出剩余乘积。","options":["O(sqrt(n)) 试除法分解质因数（注意 long long i*i <= x）","二分答案","一维差分","网格 BFS"],"answer":0,"keywords":"「素因子 / 指数筛选」+「n <= 10^10」","bruteNote":"试除法本身只有 12 行，直接满分。","reflexExplain":"看到分解质因数且 n <= 10^12，立刻敲 for (long long i = 2; i * i <= x; i++)，while 除干净数指数！"},{"id":"FC-21","source":"2025-03 T2 拓展 《机器人饲养指南》","problemId":"T2-13","prompt":"共有 n <= 10^4 个苹果，每天最多喂 m <= 100 个，喂 j 个获得快乐值 A[j]。可分任意多天喂完（每天数量可重复选），求最大总快乐值。","options":["完全背包 DP（容量 i 正序循环 1..n，枚举每天喂 j = 1..min(m,i)）","0-1 背包（倒序）","差分数组","质因数分解"],"answer":0,"keywords":"「总数 n 拆分到多天」+「每种投喂量可无限重复使用」+「最大收益」","bruteNote":"小数据暴搜拿部分分，但完全背包只有 5 行代码！","reflexExplain":"每种数量 j 可以用任意多次 -> 完全背包！dp[i] = max(dp[i], dp[i-j] + A[j])，外层 i 从 1 到 n，内层 j 从 1 到 min(m, i)！"},{"id":"FC-22","source":"2025-06 T2 拓展 《机器人复健指南》","problemId":null,"prompt":"n×n 网格（n <= 200），机器人从 (sx, sy) 出发，每次可按类似国际象棋“马走日”的 8 个方向跳跃，求不超过 k 步能到达多少个不同方格。","options":["网格队列 BFS（存 x, y, step + 二维 vis 去重 + step >= k 停止扩展）","一维差分","前缀积","质因数分解"],"answer":0,"keywords":"「网格跳跃」+「不超过 k 步」+「可达不同方格总数」","bruteNote":"纯 DFS 不加记忆化会超时，直接背 20 行队列 BFS 模板稳拿 100 分！","reflexExplain":"看到“网格 + 不超过 k 步可达/最少步数”，0.1 秒条件反射队列 BFS！记住：入队前就要标记 vis[nx][ny] = true，防止同一个格子被重复塞爆队列！"},{"id":"FC-23","source":"2024-12 T1 拓展 《移动》","problemId":"T1-06","prompt":"n×n 网格（坐标 1..n），给定起点 (x, y) 和一串由 f/b/l/r 组成的指令。若某步会走出边界 [1, n] 则该步无效（留在原地），求终点。","options":["先算出试探坐标 nx, ny，确认 1<=nx<=n && 1<=ny<=n 再真正赋值更新","网格 BFS","二维前缀和","二分答案"],"answer":0,"keywords":"「网格方向指令」+「越界则该步无效」","bruteNote":"T1 直接 O(指令长度) 模拟满分。","reflexExplain":"千万不要先改了 x 再去判断！标准套路：算 nx = x + dx, ny = y + dy，只有满足边界才执行 x = nx; y = ny;！"},{"id":"FC-24","source":"2025-03 T1 拓展 《数值积分》","problemId":"T1-01","prompt":"给整数 b, c, l, r（可能为负！），找闭区间 [l, r] 内所有偶数点 x，累加 f(x)=x^2+bx+c 后乘 2 输出。","options":["先找 >= l 的最小偶数（注意 C++ 负奇数 l%2 == -1，要写 l%2 != 0），步长 2 累加并开 long long","用 double 积分公式","二分找起点","差分数组"],"answer":0,"keywords":"「区间内偶数点步长 2」+「l 可能是负数！」","bruteNote":"T1 直接循环满分。","reflexExplain":"超级隐蔽 C++ 坑：(-3) % 2 在 C++ 里等于 -1 而不是 1！判断奇数永远写 (l % 2 != 0) 而不要写 (l % 2 == 1)！"},{"id":"FC-25","source":"2025-12 T2 拓展 情景题","problemId":"T2-05","prompt":"给定 n <= 10^6 个数字，但题目说明所有数字都在 [0, 511] 范围内！要求对所有数字执行 m <= 1000 轮固定位运算变换后求和。","options":["值域桶合并！只统计 0..511 每个值出现几次 cnt[v]，每轮只变换这 512 个桶！","老老实实对 10^6 个数循环 1000 轮","二分答案","网格 BFS"],"answer":0,"keywords":"「n <= 10^6 极大，但数值范围极小（如 0..511）」","bruteNote":"老实模拟 10^9 次会超时拿部分分；按值域桶合并后只要 512 × 1000 = 5×10^5 次，0.01 秒 100 分！","reflexExplain":"看到「数量极多但取值种类极少」，立刻条件反射【开桶合并同类项】！一万个一样的 7 做同一套变换结果一模一样，算一次乘以频次就行！"},{"id":"FC-26","source":"2025-09 T2 拓展 《水印检查》情景","problemId":"T2-04","prompt":"给定 n×n 灰度图和固定小水印图案，问对于每个可能的二值化阈值 k（0..L），水印是否能在图像某处出现？","options":["枚举图像中每个小窗口，反推出能让该窗口变成水印的合法阈值区间 [low, high]，用一维差分打标记！","对每个 k 枚举全图每个窗口","0-1 背包","质因数分解"],"answer":0,"keywords":"「枚举每个阈值 k」+「每个局部窗口只在某个阈值区间 [low, high] 成立」","bruteNote":"暴力枚举 k 再扫图拿部分分；反推每个窗口的合法阈值区间 [low, high] 后一维差分打标记，直接满分！","reflexExplain":"跟《出行计划》《非零段划分》完全是同一个第一性原理！别固定阈值扫全图，改为固定窗口，算出它在阈值 [max(黑格)+1, min(白格)] 成立，差分标记 d[L]++, d[R+1]--！"}],"grammarCards":[{"title":"1. map（记住 3 句就够考场用！）","badge":"下标可以是字符串/大数的数组","intro":"普通数组 int cnt[100] 的下标只能是 0~99 的小整数；如果下标是 string（如棋盘、单词）或者 10^9 这种大数，就换成 map！","code":"#include <map>\n// 1. 定义：键是 string，值是 int（默认值自动是 0！）\nmap<string, int> cnt;\n\n// 2. 增/改/查：跟普通数组一模一样！\ncnt[\"hello\"]++;             // 没出现过会自动变 0 再 +1 变成 1\ncout << cnt[\"hello\"];       // 输出 1\n\n// 3. 判断有没有出现过（如果怕 cnt[x] 凭空创建新元素）\nif (cnt.count(\"abc\") == 1) { /* 存在 */ }","tip":"口诀：能用普通数组桶（如 ASCII 0~127、值域 <= 10^5）就优先用普通数组，更快更不易错；下标是字符串才用 map！"},{"title":"2. set（记住 4 句就够考场用！）","badge":"自动去重 + 自动从小到大排好序的袋子","intro":"考题只要出现“去重”、“不同单词数”、“交集并集”，直接请出 set！","code":"#include <set>\nset<string> s;              // 1. 建一个装字符串的自动去重袋子\ns.insert(\"apple\");          // 2. 往里扔（重复扔无数次也只存 1 份）\nint n = s.size();           // 3. 看袋子里共有几个不同元素\nif (s.count(\"apple\") == 1)  // 4. 问袋子里有没有它（返回 1 有，0 无）\nfor (string w : s) { ... }  // 5. 遍历袋子里的每个元素（已自动排好序）","tip":"不需要背迭代器（iterator）和指针！用 count() 查存在、用 for (类型 x : s) 遍历，永远不会见到星星 * 和箭头 ->！"},{"title":"3. pair + sort（不会写自定义排序的偷懒神器！）","badge":"不用写 cmp 也能按双关键字排序","intro":"你最怕自定义排序和函数指针？那平时遇到“每个任务有 (耗时, 编号)”想按耗时从小到大排，直接用 pair<int, int> + sort，完全不用写比较函数！","code":"#include <algorithm> // sort\n#include <utility>   // pair（其实 iostream/vector 通常已带）\n\n// 【偷懒神技】把想用来排序的关键词放 first，附带信息放 second\npair<int, int> a[100005];\na[0] = {6, 1}; // 花括号直接打包！first=6, second=1\nsort(a, a + n); // 自动按 first 从小到大排，first 相等按 second 从小到大！\n\n// 【唯一要记的简单降序】给普通数组从大到小排，背这一句就行：\nsort(b, b + n, greater<int>()); // 把 int 换成 long long 也行！","tip":"考场 95% 的排序靠 sort(a, a+n)、sort(a, a+n, greater<int>()) 和 pair 就能搞定，彻底远离函数指针！"},{"title":"4. 读入输出 & 防爆 4 大保命句","badge":"考场开局先盲敲这 2 行","intro":"CCF 数据有时到 10^5 行，不开读写加速 cin 会变慢；遇到带空格字符串必须防 getline 吃空行。","code":"// ① main() 开头无脑抄这 2 行（开了就别混用 scanf/printf）\nios::sync_with_stdio(false);\ncin.tie(0);\n\n// ② 换一行请用 \"\\n\" 代替 endl（endl 极慢，10^5 行能直接把你卡超时！）\ncout << ans << \"\\n\";\n\n// ③ cin >> n 后如果下一行要 getline(cin, s)，必须先吃掉回车：\nstring dummy;\ngetline(cin, dummy); // 吃完残留回车，再正式读下一行！\n\n// ④ 输出固定 k 位小数（需要 #include <iomanip>）\ncout << fixed << setprecision(3) << x << \"\\n\";","tip":"额外血泪坑：C++ 里负奇数 (-3) % 2 等于 -1 不是 1！判奇数一律写 (x % 2 != 0)！"}],"templates":[{"title":"模板 1 · 一维 & 二维前缀和","when":"反复求区间和 / 子矩阵和（《邻域均值》《坐标变换》）","code":"// 一维前缀和（下标从 1 开始）\nfor (int i = 1; i <= n; i++) s[i] = s[i - 1] + a[i];\n// 区间 [l, r] 的和：\nlong long sum1D = s[r] - s[l - 1];\n\n// 二维前缀和（下标从 1 开始）\nfor (int i = 1; i <= n; i++)\n    for (int j = 1; j <= m; j++)\n        s[i][j] = a[i][j] + s[i-1][j] + s[i][j-1] - s[i-1][j-1];\n// 子矩形 (x1,y1) 到 (x2,y2) 的和：\nlong long sum2D = s[x2][y2] - s[x1-1][y2] - s[x2][y1-1] + s[x1-1][y1-1];"},{"title":"模板 2 · 一维差分数组","when":"大量区间 [L, R] 整体 +1，最后单点查询或取最大值（《出行计划》《非零段划分》）","code":"// 1. 给每个合法区间 [L, R] 打标记（必须保证 1 <= L <= R）\nif (L <= R) {\n    d[L]++;\n    d[R + 1]--;\n}\n// 2. 所有区间都打完后，从左往右求一次前缀和还原\nfor (int i = 1; i <= MAXV; i++) {\n    d[i] += d[i - 1];\n}"},{"title":"模板 3 · 前后缀最值预处理","when":"枚举删掉/修改第 k 个元素后的全局最大/最小值（《梦境巡查》）","code":"preMax[0] = c[0];\nfor (int i = 1; i <= n; i++) preMax[i] = max(preMax[i - 1], c[i]);\n\nsufMax[n] = c[n];\nfor (int i = n - 1; i >= 0; i--) sufMax[i] = max(sufMax[i + 1], c[i]);\n\n// 答案直接拼前段 [0..k-1] 和后段 [k..n]：\nlong long ans = max(preMax[k - 1], sufMax[k] + delta);"},{"title":"模板 4 · 二分答案（求最小可行值，防死循环）","when":"预算/资源限制下求「最大值的最小」（《垦田计划》）","code":"long long l = minAns, r = maxAns;\nwhile (l < r) {\n    long long mid = (l + r) / 2;\n    // 在这里直接写循环算 mid 需要多少资源 need（不用另开函数！）\n    long long need = 0;\n    for (int i = 0; i < n; i++) {\n        if (t[i] > mid) need += (t[i] - mid) * c[i];\n    }\n    if (need <= m) r = mid;     // mid 可行，往更小压\n    else           l = mid + 1; // mid 不行，必须放大\n}\ncout << l << \"\\n\";"},{"title":"模板 5 · 0-1 背包 vs 完全背包（只差 1 行循环方向！）","when":"选物品凑目标和 / 预算内最大收益（《何以包邮》0-1、《机器人饲养指南》完全）","code":"// 【情况 A：0-1 背包（每件物品最多选 1 次 -> 内层 j 倒序！）】\nfor (int i = 0; i < n; i++) {\n    for (int j = cap; j >= vol[i]; j--) {\n        dp[j] = max(dp[j], dp[j - vol[i]] + val[i]);\n    }\n}\n\n// 【情况 B：完全背包（每种物品可无限选 -> 内层 j 正序！）】\n// 例如 2025-03 T2《机器人饲养指南》：n 个苹果，每天最多喂 m 个收益 A[j]\nfor (int i = 1; i <= n; i++) {\n    for (int j = 1; j <= m && j <= i; j++) {\n        dp[i] = max(dp[i], dp[i - j] + A[j]);\n    }\n}"},{"title":"模板 6 · 网格队列 BFS（含 2025-06《机器人复健指南》马走日）","when":"网格里不超过 k 步能到达多少格子 / 最少几步走到终点","code":"#include <queue>\n// 上下左右 4 方向：dx={-1,1,0,0}, dy={0,0,-1,1}\n// 马走日 8 方向（机器人复健指南）：\nint dx[8] = {-2,-2,-1,-1, 1, 1, 2, 2};\nint dy[8] = {-1, 1,-2, 2,-2, 2,-1, 1};\nbool vis[205][205];\n\n// 不用结构体也行！开三个同步队列 qx, qy, qstep，零语法门槛！\nqueue<int> qx, qy, qstep;\nqx.push(sx); qy.push(sy); qstep.push(0);\nvis[sx][sy] = true;\nint ans = 1;\n\nwhile (!qx.empty()) {\n    int x = qx.front(); qx.pop();\n    int y = qy.front(); qy.pop();\n    int st = qstep.front(); qstep.pop();\n    if (st >= k) continue; // 已走满 k 步，不再往外跳\n\n    for (int d = 0; d < 8; d++) {\n        int nx = x + dx[d], ny = y + dy[d];\n        if (nx >= 1 && nx <= n && ny >= 1 && ny <= n && !vis[nx][ny]) {\n            vis[nx][ny] = true; // 切记：入队前就标记 vis！\n            ans++;\n            qx.push(nx); qy.push(ny); qstep.push(st + 1);\n        }\n    }\n}"},{"title":"模板 7 · O(sqrt(n)) 试除法质因数分解","when":"拆素因子、算因子指数（《因子化简》）","code":"long long x = n;\nfor (long long i = 2; i * i <= x; i++) { // i 必须开 long long！\n    if (x % i == 0) {\n        int cnt = 0;\n        while (x % i == 0) {\n            x /= i;\n            cnt++;\n        }\n        // 这里得到了质因子 i 和它的指数 cnt\n    }\n}\nif (x > 1) {\n    // 剩下的 x 是一个大于 sqrt(n) 的质因子，指数为 1\n}"},{"title":"模板 8 · 有限状态循环节（周期取模）","when":"变换次数 k <= 10^9 但状态很少且一一对应（《字符串变换》）","code":"// 1. 给每个字符 c 沿着 nxt 模拟一圈回到自己\nfor (int c = 0; c < 128; c++) {\n    char cur = (char)c;\n    do {\n        path[c] += cur;\n        cur = nxt[(int)cur];\n    } while (cur != (char)c);\n}\n// 2. 查询变换 k 次后的结果（O(1)）\nchar afterK = path[c][k % path[c].size()];"}],"examChecklist":["【防溢出】累加和、面积、乘法、二分 need、矩阵运算、质因数循环变量 i —— 只要有一丝可能超过 2×10^9，无脑开 long long！","【防越界】全局数组开在 int main() 外面（不仅自动清零，还不会爆栈！），大小比题目最大值多开 +10 甚至 +100。","【防 TLE】开头写 ios::sync_with_stdio(false); cin.tie(0);，换行全用 \"\\n\" 绝不用 endl。","【防读入错】遇到带空格的字符串用 getline；在 cin >> n 后跟 getline 必须先吃掉残留回车。","【防精度错】判断平均值/比例尽量改写成乘法（sum <= t * cnt）；必须输出小数时加 fixed << setprecision(k)。","【防负奇数坑】判断奇数永远写 x % 2 != 0，绝对不要写 x % 2 == 1（负数 % 2 是 -1）。","【防下标差 1】题目给的是 0 开始还是 1 开始？前缀和/二维前缀和强烈建议从 1 开始存，避免 -1 越界。","【防单题死磕】T1 最多 30 分钟必须稳拿 100；T2 前 20 分钟先交暴力把 60~70 分揣进兜里，再安心想 100 分优化！","【防提交乌龙】提交前检查有没有删掉调试用的 cout，样例全过后再自己造两组极端边界（n=1、全0、最大值、负数）测一下。","【稳住心态】CSP 是实时评测，交一次 60 分别慌，看清是 TLE（超时->优化算法）还是 WA（答案错->查 long long / 边界 / 读题漏条件）！"],"categories":[{"name":"T1-基础与避坑","badge":"保底 100 分","color":"#10b981","mantra":"不考算法，只考翻译与细节！先按样例手算一遍，防爆 int（开 long long）、防负坐标、防重复计数。","coreSnippet":"// 区间交集：dx = max(0LL, min(x2, a) - max(x1, 0LL));\n// ASCII 桶计数（免 map）：int cnt[128] = {}; cnt[(int)c]++;\n// 每组局部去重：bool seen[105] = {};"},{"name":"前缀和与前后缀最值","badge":"T2 第一大高频","color":"#2563eb","mantra":"凡是多次查区间和/子矩阵和，或者枚举删掉第 k 个元素求全局最值 -> 提前把前缀和、前缀积、前后缀最值算好！","coreSnippet":"s[i][j] = val + s[i-1][j] + s[i][j-1] - s[i-1][j-1];\npreMax[i] = max(preMax[i-1], c[i]); sufMax[i] = max(sufMax[i+1], c[i]);"},{"name":"差分数组与区间扫描","badge":"T2 第二大高频","color":"#7c3aed","mantra":"别固定查询扫全部区间！反过来把每个条件转化成合法区间 [L, R]，给差分数组 d[L]++, d[R+1]--，最后做一遍前缀和！","coreSnippet":"if (L <= R) { d[L]++; d[R + 1]--; }\nfor (int i = 1; i <= MAXV; i++) d[i] += d[i - 1];"},{"name":"二分答案与贪心递推","badge":"T2 必拿模板题","color":"#d97706","mantra":"看到「最大值最小 / 最小值最大」立刻二分答案 mid！看到前置依赖且 p[i] < i，直接 1..m 顺推 + m..1 逆推！","coreSnippet":"while (l < r) { long long mid = (l + r) / 2; if (need <= m) r = mid; else l = mid + 1; }"},{"name":"STL集合与稀疏逆向枚举","badge":"换个视角白捡 100 分","color":"#0891b2","mantra":"集合去重交并用 set（insert/count/size）；大地图 L=10^9 开不下但点很少 -> 只枚举有效点，重建局部小数组！","coreSnippet":"set<string> s1, s2; // inter = 统计 s2.count(w); uni = s1.size() + s2.size() - inter;\n// 稀疏地图：枚举 n 个点，把落入小框的点填进 sub[55][55]"},{"name":"矩阵降维与周期循环节","badge":"CCF 最偏爱思维题","color":"#e11d48","mantra":"盯紧数据范围的“极小值”！维度 d<=20 就先算 d×d；转置 <=100 次就暴力转置；字符只有 63 种就找循环节 k % cycle！","coreSnippet":"// 换序：先算 M = K^T * V (d×d) 再算 Q * M\n// 周期：path[c][k % path[c].size()]"},{"name":"基础DP(背包)与数论","badge":"兜底必背 15 行","color":"#4f46e5","mantra":"每件选 1 次(0-1背包)内层 j 倒序；可无限选(完全背包)内层 j 正序；质因数分解用 long long i=2; i*i<=x 试除！","coreSnippet":"for (int j = cap; j >= v; j--) dp[j] = max(dp[j], dp[j - v] + v);\nfor (long long i = 2; i * i <= x; i++) while (x % i == 0) { x /= i; cnt++; }"}]};
+
+const STORAGE_KEY = 'ccf_200_sprint_v1';
+const DEFAULT_STATE = {
+  dark: false,
+  totalSecLeft: 10 * 3600,
+  pomoSecLeft: 25 * 60,
+  pomoDuration: 25 * 60,
+  pomoLabel: '单题攻克',
+  probStatus: {},   // id -> 'todo' | 'brute' | 'ac'
+  probNotes: {},    // id -> string
+  stageChecks: {},  // 'S1-0' -> true
+  examChecks: {},   // '0' -> true
+  fcMastery: {},    // 'FC-01' -> 'fast' | 'slow'
+  selectedProbId: 'T1-01'
+};
+
+let state = loadState();
+let totalInterval = null;
+let pomoInterval = null;
+let probFilter = 'all';
+let fcFilter = 'all';
+let fcQueue = DATA.flashcards.map((_, i) => i);
+let fcPos = 0;
+let fcSec = 30;
+let fcInterval = null;
+let fcAnswered = false;
+let fcSelectedOpt = -1;
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    return Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE)), JSON.parse(raw));
+  } catch (e) {
+    return JSON.parse(JSON.stringify(DEFAULT_STATE));
+  }
+}
+
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+
+function showToast(msg) {
+  const el = document.getElementById('toastEl');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+function playBeep() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    [523.25, 659.25, 783.99].forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.12, ctx.currentTime + idx * 0.16);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.16 + 0.3);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + idx * 0.16);
+      osc.stop(ctx.currentTime + idx * 0.16 + 0.32);
+    });
+  } catch (e) {}
+}
+
+function escHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+// Single-pass C++ syntax highlighter (zero tag collision)
+function highlightCpp(code) {
+  const regex = /(\/\/.*$|\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|^\s*#\w+.*$|\b(?:include|using|namespace|std|int|long|double|float|bool|char|void|string|vector|map|set|queue|pair|const|auto|for|while|do|if|else|break|continue|return|true|false|cin|cout|ios|sync_with_stdio|tie|getline|sort|max|min|swap|fixed|setprecision|greater|cos|sin)\b|\b\d+(?:\.\d+)?(?:LL)?\b)/gm;
+  const kwSet = new Set(['using','namespace','for','while','do','if','else','break','continue','return','const','true','false','std']);
+  const tySet = new Set(['int','long','double','float','bool','char','void','string','vector','map','set','queue','pair','auto','cin','cout','ios','sync_with_stdio','tie','getline','sort','max','min','swap','fixed','setprecision','greater','cos','sin']);
+
+  let out = '';
+  let last = 0;
+  let m;
+  while ((m = regex.exec(code)) !== null) {
+    if (m.index > last) out += escHtml(code.slice(last, m.index));
+    const tok = m[0];
+    if (tok.startsWith('//') || tok.startsWith('/*')) {
+      out += '<span class="tok-com">' + escHtml(tok) + '</span>';
+    } else if (tok.startsWith('"') || tok.startsWith("'")) {
+      out += '<span class="tok-str">' + escHtml(tok) + '</span>';
+    } else if (tok.trim().startsWith('#')) {
+      out += '<span class="tok-pre">' + escHtml(tok) + '</span>';
+    } else if (kwSet.has(tok)) {
+      out += '<span class="tok-kw">' + escHtml(tok) + '</span>';
+    } else if (tySet.has(tok)) {
+      out += '<span class="tok-ty">' + escHtml(tok) + '</span>';
+    } else if (/^\d/.test(tok)) {
+      out += '<span class="tok-num">' + escHtml(tok) + '</span>';
+    } else {
+      out += escHtml(tok);
+    }
+    last = regex.lastIndex;
+  }
+  if (last < code.length) out += escHtml(code.slice(last));
+  return out;
+}
+
+function renderCodeBlock(code, label, copyId) {
+  const id = copyId || ('code_' + Math.random().toString(36).slice(2, 9));
+  window._codeStore = window._codeStore || {};
+  window._codeStore[id] = code;
+  return `
+    <div class="code-wrap">
+      <div class="code-header">
+        <span>${escHtml(label || 'C++ (平铺 main() 极简版)')}</span>
+        <button class="btn btn-sm" style="background:#334155;color:#f8fafc;border-color:#475569;" onclick="copyStoredCode('${id}')">📋 复制代码</button>
+      </div>
+      <pre class="code-pre"><code>${highlightCpp(code)}</code></pre>
+    </div>
+  `;
+}
+
+function copyStoredCode(id) {
+  const txt = (window._codeStore && window._codeStore[id]) || '';
+  copyText(txt, 'C++ 代码已复制！');
+}
+
+function copyText(text, msg) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => showToast(msg || '已复制！')).catch(() => fallbackCopy(text, msg));
+  } else {
+    fallbackCopy(text, msg);
+  }
+}
+function fallbackCopy(text, msg) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  document.body.appendChild(ta);
+  ta.select();
+  document.execCommand('copy');
+  document.body.removeChild(ta);
+  showToast(msg || '已复制！');
+}
+
+/* ==================== TIMERS ==================== */
+function fmtHMS(sec) {
+  sec = Math.max(0, sec);
+  const h = Math.floor(sec / 3600);
+  const m = Math.floor((sec % 3600) / 60);
+  const s = sec % 60;
+  return String(h).padStart(2,'0') + ':' + String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
+}
+function fmtMS(sec) {
+  sec = Math.max(0, sec);
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
+}
+
+function updateTimerDisplays() {
+  document.getElementById('totalTimerDisplay').textContent = fmtHMS(state.totalSecLeft);
+  document.getElementById('pomoDisplay').textContent = fmtMS(state.pomoSecLeft);
+  document.getElementById('pomoLabel').textContent = state.pomoLabel || '单题限时';
+  document.getElementById('pomoTimerBox').classList.toggle('urgent', state.pomoSecLeft <= 120 && state.pomoSecLeft > 0);
+}
+
+function toggleTotalTimer() {
+  const btn = document.getElementById('totalStartBtn');
+  if (totalInterval) {
+    clearInterval(totalInterval);
+    totalInterval = null;
+    btn.textContent = '▶ 继续';
+  } else {
+    btn.textContent = '⏸ 暂停';
+    totalInterval = setInterval(() => {
+      if (state.totalSecLeft > 0) {
+        state.totalSecLeft--;
+        updateTimerDisplays();
+        if (state.totalSecLeft % 15 === 0) saveState();
+      } else {
+        clearInterval(totalInterval); totalInterval = null;
+        btn.textContent = '▶ 开始';
+        playBeep();
+        openModal('⏰ 10 小时冲刺倒计时结束！', '<p>你已经完成了全部 10 小时备考！请立刻停止刷题，默看一遍 10 条保命清单，调整心态准备稳稳拿下 200 分！</p>');
+      }
+    }, 1000);
+  }
+}
+
+function resetTotalTimer() {
+  if (!confirm('确定把 10 小时总倒计时重置回 10:00:00 吗？')) return;
+  if (totalInterval) { clearInterval(totalInterval); totalInterval = null; }
+  state.totalSecLeft = 10 * 3600;
+  document.getElementById('totalStartBtn').textContent = '▶ 开始';
+  saveState();
+  updateTimerDisplays();
+}
+
+function setPomo(mins, label, autoStart) {
+  if (pomoInterval) { clearInterval(pomoInterval); pomoInterval = null; }
+  state.pomoDuration = mins * 60;
+  state.pomoSecLeft = mins * 60;
+  state.pomoLabel = label || (mins + 'm 限时');
+  document.getElementById('pomoStartBtn').textContent = '▶';
+  saveState();
+  updateTimerDisplays();
+  if (autoStart) togglePomo();
+}
+
+function togglePomo() {
+  const btn = document.getElementById('pomoStartBtn');
+  if (pomoInterval) {
+    clearInterval(pomoInterval);
+    pomoInterval = null;
+    btn.textContent = '▶';
+  } else {
+    if (state.pomoSecLeft <= 0) state.pomoSecLeft = state.pomoDuration;
+    btn.textContent = '⏸';
+    pomoInterval = setInterval(() => {
+      if (state.pomoSecLeft > 0) {
+        state.pomoSecLeft--;
+        updateTimerDisplays();
+      } else {
+        clearInterval(pomoInterval); pomoInterval = null;
+        btn.textContent = '▶';
+        playBeep();
+        openModal('🔔 限时时间到！严禁单题死磕！', `
+          <p style="margin-bottom:12px;">你设定的 <strong>${escHtml(state.pomoLabel)}</strong> 时间已经结束！</p>
+          <div class="coach-note">教练督促铁律：只有 10 小时！如果刚才还在卡思路，立刻点开「思路与极简代码」看懂套路，然后合上自己默敲一遍，不要在一道题上耗掉 1 小时！</div>
+          <div style="margin-top:16px;display:flex;gap:8px;justify-content:flex-end;">
+            <button class="btn" onclick="setPomo(10, '看懂重写', true); closeModal();">再给 10 分钟重写代码</button>
+            <button class="btn btn-primary" onclick="closeModal();">收到，切下一题！</button>
+          </div>
+        `);
+      }
+    }, 1000);
+  }
+}
+
+function startSprintNow() {
+  if (!totalInterval) toggleTotalTimer();
+  setPomo(45, '阶段1·底层底座', true);
+  showToast('🔥 10 小时总倒计时 & 阶段1(45分钟)已启动！冲！');
+}
+
+/* ==================== STATS & HEADER ==================== */
+function calcStats() {
+  let t1Ac = 0, t2Ac = 0, t2Brute = 0, totalAc = 0;
+  DATA.problems.forEach(p => {
+    const st = state.probStatus[p.id] || 'todo';
+    if (st === 'ac') {
+      totalAc++;
+      if (p.level === 'T1') t1Ac++; else t2Ac++;
+    } else if (st === 'brute' && p.level === 'T2') {
+      t2Brute++;
+    }
+  });
+  const fcFast = DATA.flashcards.filter(c => state.fcMastery[c.id] === 'fast').length;
+  // Estimated exam score: T1 (up to 100) + T2 (up to 100, brute gives 65% weight)
+  const estT1 = Math.round((t1Ac / 6) * 100);
+  const estT2 = Math.min(100, Math.round(((t2Ac + t2Brute * 0.65) / 14) * 100));
+  return { t1Ac, t2Ac, t2Brute, totalAc, fcFast, estScore: estT1 + estT2, estT1, estT2 };
+}
+
+function refreshHeaderStats() {
+  const s = calcStats();
+  document.getElementById('topScorePill').textContent = `已拿下 ${s.totalAc}/20 题 · 预估 ${s.estScore}/200分`;
+}
+
+/* ==================== TABS & THEME ==================== */
+function switchTab(tabId) {
+  document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + tabId));
+  if (tabId === 'reflex') {
+    if (document.getElementById('reflexDrillView').style.display !== 'none') startFcTimer();
+  } else {
+    stopFcTimer();
+  }
+  if (tabId === 'topics') renderTopics();
+  if (tabId === 'coach') renderCoachCenter();
+  if (tabId === 'bank') { renderProbList(); renderProbDetail(state.selectedProbId); }
+}
+
+function toggleTheme() {
+  state.dark = !state.dark;
+  document.body.classList.toggle('dark', state.dark);
+  document.getElementById('themeBtn').textContent = state.dark ? '☀️' : '🌙';
+  saveState();
+}
+
+/* ==================== TAB 1: PRINCIPLE & STAGES ==================== */
+function renderPrincipleTab() {
+  // Complexity table
+  const tbl = document.getElementById('complexityTable');
+  tbl.innerHTML = `
+    <thead><tr><th style="width:180px;">题目数据范围</th><th style="width:240px;">允许的最高复杂度</th><th>条件反射秒判方向</th></tr></thead>
+    <tbody>
+      ${DATA.complexityTable.map(r => `
+        <tr>
+          <td><strong class="mono" style="color:var(--primary);">${escHtml(r.range)}</strong></td>
+          <td><span class="badge badge-purple mono">${escHtml(r.maxComp)}</span></td>
+          <td>${escHtml(r.tip)}</td>
+        </tr>
+      `).join('')}
+    </tbody>
+  `;
+
+  // 5 stages
+  const container = document.getElementById('stagesContainer');
+  container.innerHTML = DATA.stages.map(st => {
+    const doneCnt = st.checklist.filter((_, idx) => state.stageChecks[st.id + '-' + idx]).length;
+    const allDone = doneCnt === st.checklist.length;
+    return `
+      <div class="stage-card ${allDone ? 'done' : ''}">
+        <div class="stage-head">
+          <div>
+            <strong style="font-size:15.5px;">${escHtml(st.title)}</strong>
+            <span class="badge badge-blue" style="margin-left:8px;">${escHtml(st.timeRange)}</span>
+            ${allDone ? '<span class="badge badge-green" style="margin-left:6px;">✅ 已通关</span>' : `<span class="badge badge-amber" style="margin-left:6px;">${doneCnt}/${st.checklist.length}</span>`}
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-sm btn-amber" onclick="setPomo(${Math.min(st.minutes, 45)}, '${escHtml(st.id)} 阶段计时', true); showToast('已启动本阶段倒计时！');">⏱ 启动本阶段限时</button>
+            ${st.problemIds.length ? `<button class="btn btn-sm btn-primary" onclick="jumpToProblem('${st.problemIds[0]}')">🚀 去刷本阶段真题</button>` : ''}
+          </div>
+        </div>
+        <p style="font-size:13.5px;color:var(--text-muted);">${escHtml(st.goal)}</p>
+        <ul class="stage-check-list">
+          ${st.checklist.map((item, idx) => {
+            const key = st.id + '-' + idx;
+            const checked = !!state.stageChecks[key];
+            return `<li>
+              <input type="checkbox" id="chk_${key}" ${checked ? 'checked' : ''} onchange="toggleStageCheck('${key}', this.checked)" />
+              <label for="chk_${key}" style="cursor:pointer;${checked ? 'text-decoration:line-through;opacity:0.65;' : ''}">${escHtml(item)}</label>
+            </li>`;
+          }).join('')}
+        </ul>
+        <div class="coach-note">💪 教练提醒：${escHtml(st.coachHint)}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+function toggleStageCheck(key, val) {
+  state.stageChecks[key] = val;
+  saveState();
+  renderPrincipleTab();
+}
+
+/* ==================== TAB 2: REFLEX LAB ==================== */
+function setReflexMode(mode) {
+  const isDrill = mode === 'drill';
+  document.getElementById('reflexDrillView').style.display = isDrill ? 'block' : 'none';
+  document.getElementById('reflexTableView').style.display = isDrill ? 'none' : 'block';
+  document.getElementById('reflexModeDrillBtn').className = isDrill ? 'btn btn-primary' : 'btn';
+  document.getElementById('reflexModeTableBtn').className = isDrill ? 'btn' : 'btn btn-primary';
+  if (isDrill) {
+    renderFlashcard();
+  } else {
+    stopFcTimer();
+    renderReflexRadar();
+  }
+}
+
+function renderReflexRadar() {
+  const el = document.getElementById('reflexRadarList');
+  el.innerHTML = DATA.reflexTriggers.map(r => `
+    <div class="section-box" style="margin-bottom:12px;">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+        <div>
+          <span class="badge badge-purple">${escHtml(r.id)}</span>
+          <strong style="margin-left:6px;font-size:15px;color:var(--primary);">${escHtml(r.pattern)}</strong>
+        </div>
+        <button class="btn btn-sm btn-primary" onclick="jumpToProblem('${r.linkProblem}')">🔗 去刷母题 (${escHtml(r.linkProblem)})</button>
+      </div>
+      <div style="font-size:13.5px;margin-bottom:8px;"><strong>👀 看到题面信号：</strong>${escHtml(r.signal)}</div>
+      ${renderCodeBlock(r.skeleton, '⚡ 大脑瞬间弹出的核心骨架')}
+    </div>
+  `).join('');
+}
+
+function setFcFilter(f) {
+  fcFilter = f;
+  document.getElementById('fcFilterAll').classList.toggle('active', f === 'all');
+  document.getElementById('fcFilterWeak').classList.toggle('active', f === 'weak');
+  rebuildFcQueue();
+}
+
+function rebuildFcQueue() {
+  fcQueue = [];
+  DATA.flashcards.forEach((c, idx) => {
+    if (fcFilter === 'all' || state.fcMastery[c.id] !== 'fast') fcQueue.push(idx);
+  });
+  fcPos = 0;
+  renderFlashcard();
+}
+
+function shuffleFlashcards() {
+  for (let i = fcQueue.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [fcQueue[i], fcQueue[j]] = [fcQueue[j], fcQueue[i]];
+  }
+  fcPos = 0;
+  renderFlashcard();
+  showToast('🔀 已随机打乱盲测卡片顺序！');
+}
+
+function stopFcTimer() {
+  if (fcInterval) { clearInterval(fcInterval); fcInterval = null; }
+}
+
+function startFcTimer() {
+  stopFcTimer();
+  fcSec = 30;
+  updateFcTimerUI();
+  fcInterval = setInterval(() => {
+    if (fcAnswered) { stopFcTimer(); return; }
+    if (fcSec > 0) {
+      fcSec--;
+      updateFcTimerUI();
+    } else {
+      stopFcTimer();
+      const fill = document.getElementById('fcTimerText');
+      if (fill) fill.textContent = '⏰ 已超 30 秒！说明还没形成条件反射，直接揭晓并加入重练！';
+    }
+  }, 1000);
+}
+
+function updateFcTimerUI() {
+  const bar = document.getElementById('fcTimerFill');
+  const txt = document.getElementById('fcTimerText');
+  if (bar) bar.style.width = ((fcSec / 30) * 100) + '%';
+  if (txt) txt.textContent = `⏱ 30 秒看题秒判倒计时：${fcSec} 秒`;
+}
+
+function renderFlashcard() {
+  const fastCnt = DATA.flashcards.filter(c => state.fcMastery[c.id] === 'fast').length;
+  document.getElementById('fcStatsText').textContent = `⚡ 已秒反应：${fastCnt} / ${DATA.flashcards.length}`;
+  const box = document.getElementById('flashCardContainer');
+
+  if (fcQueue.length === 0) {
+    stopFcTimer();
+    box.innerHTML = `
+      <div class="flash-card" style="text-align:center;padding:40px;">
+        <h2>🎉 太强了！全部 26 张条件反射卡你都已经做到秒反应！</h2>
+        <p style="color:var(--text-muted);margin:12px 0 20px;">建议切换回「全部 26 张」打乱顺序再快速过一遍保持手感。</p>
+        <button class="btn btn-primary" onclick="setFcFilter('all'); shuffleFlashcards();">🔀 全部打乱再来一轮</button>
+      </div>
+    `;
+    return;
+  }
+
+  if (fcPos >= fcQueue.length) fcPos = 0;
+  const card = DATA.flashcards[fcQueue[fcPos]];
+  fcAnswered = false;
+  fcSelectedOpt = -1;
+
+  // Deterministic option order shuffled per card id so answer isn't always A
+  const order = card.options.map((text, origIdx) => ({ text, origIdx }));
+  const seed = card.id.charCodeAt(3) * 13 + card.id.charCodeAt(4) * 7;
+  order.sort((a, b) => ((a.origIdx * 17 + seed) % 11) - ((b.origIdx * 17 + seed) % 11));
+  window._currentFcOrder = order;
+
+  const mast = state.fcMastery[card.id];
+  const mastBadge = mast === 'fast'
+    ? '<span class="badge badge-green">⚡ 已秒反应</span>'
+    : mast === 'slow'
+      ? '<span class="badge badge-red">🐢 待重练</span>'
+      : '<span class="badge badge-blue">未测试</span>';
+
+  box.innerHTML = `
+    <div class="flash-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <span class="badge badge-purple">盲测卡 ${fcPos + 1} / ${fcQueue.length}</span>
+        <div>${mastBadge}</div>
+      </div>
+
+      <div id="fcTimerText" style="font-size:13px;font-weight:700;color:var(--amber);margin-top:10px;">⏱ 30 秒看题秒判倒计时：30 秒</div>
+      <div class="flash-timer-bar"><div class="flash-timer-fill" id="fcTimerFill" style="width:100%;"></div></div>
+
+      <div style="font-size:17px;font-weight:700;line-height:1.65;margin-bottom:18px;padding:14px 16px;background:var(--surface-2);border-radius:10px;border-left:4px solid var(--primary);">
+        ${escHtml(card.prompt)}
+      </div>
+
+      <div id="fcOptionsWrap">
+        ${order.map((o, idx) => `
+          <button class="flash-option" id="fcOpt_${idx}" onclick="answerFlashcard(${idx})">
+            <span class="badge badge-blue" style="margin-right:8px;">${String.fromCharCode(65 + idx)}</span>
+            ${escHtml(o.text)}
+          </button>
+        `).join('')}
+      </div>
+
+      <div id="fcRevealArea" style="display:none;margin-top:16px;"></div>
+
+      <div style="display:flex;justify-content:space-between;margin-top:16px;padding-top:12px;border-top:1px solid var(--border);">
+        <button class="btn" onclick="prevFlashcard()">← 上一张</button>
+        <button class="btn" onclick="answerFlashcard(-1)">👁️ 跳过直接看反射解析</button>
+        <button class="btn btn-primary" onclick="nextFlashcard()">下一张 →</button>
+      </div>
+    </div>
+  `;
+  startFcTimer();
+}
+
+function answerFlashcard(chosenDisplayIdx) {
+  if (fcAnswered) return;
+  fcAnswered = true;
+  stopFcTimer();
+
+  const card = DATA.flashcards[fcQueue[fcPos]];
+  const order = window._currentFcOrder;
+  const isRight = chosenDisplayIdx >= 0 && order[chosenDisplayIdx].origIdx === card.answer;
+
+  order.forEach((o, idx) => {
+    const btn = document.getElementById('fcOpt_' + idx);
+    btn.disabled = true;
+    if (o.origIdx === card.answer) btn.classList.add('correct');
+    else if (idx === chosenDisplayIdx) btn.classList.add('wrong');
+  });
+
+  const rev = document.getElementById('fcRevealArea');
+  rev.style.display = 'block';
+  rev.innerHTML = `
+    <div class="section-box reflex-box">
+      <div class="section-label">
+        ${isRight ? '✅ 漂亮！命中条件反射！' : '💡 记住这个信号，下次 3 秒反应过来！'}
+        <span class="badge badge-blue" style="margin-left:auto;">来源：${escHtml(card.source)}</span>
+      </div>
+      <p style="font-size:13.5px;margin-bottom:6px;"><strong>🔑 暴露考点的关键词：</strong>${escHtml(card.keywords)}</p>
+      <p style="font-size:13.5px;margin-bottom:6px;"><strong>⚡ 满分反射逻辑：</strong>${escHtml(card.reflexExplain)}</p>
+      <p style="font-size:13px;color:var(--amber);"><strong>🛡️ 暴力保底：</strong>${escHtml(card.bruteNote)}</p>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;">
+        <button class="btn btn-sm btn-green" onclick="markFlashcard('${card.id}', 'fast')">⚡ 标记为秒反应(已掌握) 并下一张</button>
+        <button class="btn btn-sm btn-red" onclick="markFlashcard('${card.id}', 'slow')">🐢 反应慢/答错了(加入重练) 并下一张</button>
+        ${card.problemId ? `<button class="btn btn-sm btn-primary" onclick="jumpToProblem('${card.problemId}')">📖 查看对应真题与C++代码</button>` : ''}
+      </div>
+    </div>
+  `;
+}
+
+function markFlashcard(id, status) {
+  state.fcMastery[id] = status;
+  saveState();
+  refreshHeaderStats();
+  if (fcFilter === 'weak' && status === 'fast') {
+    rebuildFcQueue();
+  } else {
+    nextFlashcard();
+  }
+}
+
+function nextFlashcard() {
+  if (fcQueue.length === 0) return;
+  fcPos = (fcPos + 1) % fcQueue.length;
+  renderFlashcard();
+}
+function prevFlashcard() {
+  if (fcQueue.length === 0) return;
+  fcPos = (fcPos - 1 + fcQueue.length) % fcQueue.length;
+  renderFlashcard();
+}
+
+/* ==================== TAB 3: FULL 20 PROBLEM BANK ==================== */
+function setProbFilter(f) {
+  probFilter = f;
+  document.querySelectorAll('#probFilterRow .chip').forEach(c => c.classList.toggle('active', c.dataset.f === f));
+  renderProbList();
+}
+
+function renderProbList() {
+  const q = (document.getElementById('probSearch').value || '').trim().toLowerCase();
+  const listEl = document.getElementById('probList');
+
+  const filtered = DATA.problems.filter(p => {
+    const st = state.probStatus[p.id] || 'todo';
+    if (probFilter === 'T1' && p.level !== 'T1') return false;
+    if (probFilter === 'T2' && p.level !== 'T2') return false;
+    if (probFilter === 'todo' && st !== 'todo') return false;
+    if (probFilter === 'brute' && st !== 'brute') return false;
+    if (probFilter === 'ac' && st !== 'ac') return false;
+    if (q) {
+      const hay = (p.id + ' ' + p.title + ' ' + p.exam + ' ' + p.category + ' ' + p.tags.join(' ')).toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  if (filtered.length === 0) {
+    listEl.innerHTML = '<div style="padding:20px;text-align:center;color:var(--text-light);font-size:13px;">没有匹配的题目</div>';
+    return;
+  }
+
+  listEl.innerHTML = filtered.map(p => {
+    const st = state.probStatus[p.id] || 'todo';
+    const stIcon = st === 'ac' ? '✅' : st === 'brute' ? '🛡️' : '⬜';
+    const lvlBadge = p.level === 'T1' ? 'badge-green' : 'badge-blue';
+    return `
+      <div class="prob-item ${state.selectedProbId === p.id ? 'active' : ''}" onclick="selectProblem('${p.id}')">
+        <div class="prob-item-top">
+          <span><span class="badge ${lvlBadge}">${p.id}</span> <span style="color:var(--text-light);">${escHtml(p.exam)}</span></span>
+          <span>${stIcon}</span>
+        </div>
+        <div class="prob-item-title">${escHtml(p.title)}</div>
+        <div class="prob-item-sub">${escHtml(p.category)} · ${p.tags.slice(0,2).map(escHtml).join(' / ')}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+function selectProblem(id) {
+  state.selectedProbId = id;
+  saveState();
+  renderProbList();
+  renderProbDetail(id);
+}
+
+function jumpToProblem(id) {
+  state.selectedProbId = id;
+  saveState();
+  switchTab('bank');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function setProbStatus(id, st) {
+  state.probStatus[id] = st;
+  saveState();
+  refreshHeaderStats();
+  renderProbList();
+  renderProbDetail(id);
+  showToast(st === 'ac' ? '✅ 已标记为掌握满分！离 200 分更近一步！' : st === 'brute' ? '🛡️ 已标记为会暴力保底！' : '已重置状态');
+}
+
+function saveProbNote(id, val) {
+  state.probNotes[id] = val;
+  saveState();
+}
+
+function renderProbDetail(id) {
+  const p = DATA.problems.find(x => x.id === id) || DATA.problems[0];
+  const st = state.probStatus[p.id] || 'todo';
+  const idx = DATA.problems.findIndex(x => x.id === p.id);
+  const prevP = idx > 0 ? DATA.problems[idx - 1] : null;
+  const nextP = idx < DATA.problems.length - 1 ? DATA.problems[idx + 1] : null;
+  const stars = '★'.repeat(p.difficulty) + '☆'.repeat(3 - p.difficulty);
+
+  document.getElementById('probDetail').innerHTML = `
+    <div class="card">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px;">
+        <div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px;">
+            <span class="badge ${p.level === 'T1' ? 'badge-green' : 'badge-blue'}">${p.id} · ${escHtml(p.codeId)}</span>
+            <span class="badge badge-purple">${escHtml(p.category)}</span>
+            <span style="font-size:12.5px;color:var(--text-light);">${escHtml(p.exam)} · 难度 ${stars}</span>
+          </div>
+          <h2 style="font-size:22px;">${escHtml(p.title)}</h2>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">
+            ${p.tags.map(t => `<span class="chip" style="cursor:default;">#${escHtml(t)}</span>`).join('')}
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px;">
+          <div class="status-group">
+            <button class="status-btn s-todo ${st==='todo'?'active':''}" onclick="setProbStatus('${p.id}','todo')">⬜ 未开始</button>
+            <button class="status-btn s-brute ${st==='brute'?'active':''}" onclick="setProbStatus('${p.id}','brute')">🛡️ 会暴力</button>
+            <button class="status-btn s-ac ${st==='ac'?'active':''}" onclick="setProbStatus('${p.id}','ac')">✅ 已拿满分</button>
+          </div>
+          <button class="btn btn-sm btn-amber" onclick="setPomo(${p.timeLimitMin}, '${escHtml(p.title)}', true); showToast('⏱ 已启动本题 ${p.timeLimitMin} 分钟倒计时！');">⏱ 启动本题建议限时 (${p.timeLimitMin} 分钟)</button>
+        </div>
+      </div>
+
+      <!-- Problem Statement -->
+      <div class="section-box">
+        <div class="section-label">📄 精炼准确题意（已去废话）</div>
+        <div class="pre-plain">${escHtml(p.statement)}</div>
+        <div style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--border);">
+          <div class="section-label">📥 输入输出格式</div>
+          <div class="pre-plain">${escHtml(p.ioFormat)}</div>
+        </div>
+        <div style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--border);">
+          <div class="section-label" style="color:var(--red);">📊 数据范围 & 部分分档位（审题第一眼必看！）</div>
+          <div class="pre-plain" style="font-weight:600;">${escHtml(p.constraints)}</div>
+        </div>
+        <div class="io-grid">
+          <div class="io-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong style="font-size:12.5px;">样例输入</strong>
+              <button class="btn btn-sm" onclick="copyText(DATA.problems[${idx}].sampleIn, '样例输入已复制！')">复制</button>
+            </div>
+            <pre class="mono">${escHtml(p.sampleIn)}</pre>
+          </div>
+          <div class="io-box">
+            <strong style="font-size:12.5px;">样例输出</strong>
+            <pre class="mono">${escHtml(p.sampleOut)}</pre>
+          </div>
+        </div>
+        <div style="font-size:12.5px;color:var(--text-muted);margin-top:8px;">💡 <strong>样例解释：</strong>${escHtml(p.sampleNote)}</div>
+      </div>
+
+      <!-- Conditioned Reflex Trigger -->
+      <div class="section-box reflex-box">
+        <div class="section-label" style="color:var(--purple);">⚡ 考场条件反射触发器（看题 10 秒内大脑应该怎么跳？）</div>
+        <div style="font-size:14px;margin-bottom:6px;"><strong>👀 触发信号：</strong>${escHtml(p.reflexSignal)}</div>
+        <div class="pre-plain" style="font-size:14px;"><strong>🚀 瞬间动作：</strong>${escHtml(p.reflexAction)}</div>
+      </div>
+
+      <!-- First Principles Step-by-Step -->
+      <div class="section-box">
+        <div class="section-label" style="color:var(--primary);">🧠 第一性原理审题拆解（怎么一步步想出来的？）</div>
+        <ol style="padding-left:20px;font-size:13.8px;line-height:1.75;">
+          ${p.analysis.map(line => `<li style="margin-bottom:4px;">${escHtml(line)}</li>`).join('')}
+        </ol>
+      </div>
+
+      <!-- Brute Force Fallback -->
+      <div class="section-box brute-box">
+        <div class="section-label" style="color:var(--amber);">🛡️ 考场暴力保底方案（卡壳时怎么先稳拿 60~80 分？）</div>
+        <div class="pre-plain" style="font-size:13.8px;">${escHtml(p.bruteForce)}</div>
+      </div>
+
+      <!-- Clean C++ Code -->
+      <div style="margin:14px 0;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+          <strong style="font-size:15px;">💻 最简平铺 C++ 满分代码（零多余封装 · 零指针 · 大白话注释）</strong>
+          <button class="btn btn-sm" onclick="toggleCodeBlur(this)">🙈 遮住代码练默写</button>
+        </div>
+        <div id="probCodeWrap">
+          ${renderCodeBlock(p.cppCode, p.id + ' ' + p.title + ' · 满分 C++ 代码（全部写在 main()）', 'prob_cpp_' + p.id)}
+        </div>
+      </div>
+
+      <!-- Pitfalls -->
+      <div class="section-box pitfall-box">
+        <div class="section-label" style="color:var(--red);">⚠️ 考场防踩坑红线</div>
+        <ul style="padding-left:20px;font-size:13.5px;">
+          ${p.pitfalls.map(x => `<li style="margin-bottom:3px;">${escHtml(x)}</li>`).join('')}
+        </ul>
+      </div>
+
+      <!-- Personal Notes -->
+      <div style="margin-top:14px;">
+        <div class="section-label">📝 我的踩坑笔记（自动保存）</div>
+        <textarea class="note-area" placeholder="顺手记一句：这题我刚才哪里卡住了？哪个边界容易忘？" oninput="saveProbNote('${p.id}', this.value)">${escHtml(state.probNotes[p.id] || '')}</textarea>
+      </div>
+
+      <!-- Prev / Next -->
+      <div style="display:flex;justify-content:space-between;margin-top:16px;padding-top:12px;border-top:1px solid var(--border);">
+        ${prevP ? `<button class="btn" onclick="selectProblem('${prevP.id}'); window.scrollTo({top:0,behavior:'smooth'});">← 上一题：${escHtml(prevP.title)}</button>` : '<span></span>'}
+        ${nextP ? `<button class="btn btn-primary" onclick="selectProblem('${nextP.id}'); window.scrollTo({top:0,behavior:'smooth'});">下一题：${escHtml(nextP.title)} →</button>` : '<button class="btn btn-green" onclick="switchTab(\'reflex\')">🎉 20题到底了！去条件反射实验室盲测 →</button>'}
+      </div>
+    </div>
+  `;
+}
+
+function toggleCodeBlur(btn) {
+  const wrap = document.getElementById('probCodeWrap');
+  const blurred = wrap.style.filter === 'blur(6px)';
+  wrap.style.filter = blurred ? '' : 'blur(6px)';
+  wrap.style.userSelect = blurred ? '' : 'none';
+  btn.textContent = blurred ? '🙈 遮住代码练默写' : '👁️ 显示代码核对';
+}
+
+/* ==================== TAB 4: TOPICS ==================== */
+function renderTopics() {
+  const el = document.getElementById('topicsContainer');
+  el.innerHTML = DATA.categories.map(cat => {
+    const probs = DATA.problems.filter(p => p.category === cat.name);
+    const acCnt = probs.filter(p => state.probStatus[p.id] === 'ac').length;
+    const pct = Math.round((acCnt / probs.length) * 100);
+    return `
+      <div class="card" style="border-top:4px solid ${cat.color};">
+        <div class="card-title">
+          <div>
+            <span>${escHtml(cat.name)}</span>
+            <span class="badge badge-blue" style="margin-left:8px;">${escHtml(cat.badge)}</span>
+          </div>
+          <span style="font-size:13px;color:var(--text-muted);">已拿下 ${acCnt} / ${probs.length} 题（${pct}%）</span>
+        </div>
+        <div class="prog-track" style="margin-bottom:12px;"><div class="prog-fill" style="width:${pct}%;"></div></div>
+        <div style="font-size:13.5px;margin-bottom:10px;"><strong>💡 30 秒心法口诀：</strong>${escHtml(cat.mantra)}</div>
+        ${renderCodeBlock(cat.coreSnippet, '该考点最核心的 2~3 行肌肉记忆')}
+        <div class="grid-3" style="margin-top:12px;">
+          ${probs.map(p => {
+            const st = state.probStatus[p.id] || 'todo';
+            const stBadge = st === 'ac' ? '<span class="badge badge-green">✅ 已拿下</span>'
+              : st === 'brute' ? '<span class="badge badge-amber">🛡️ 会暴力</span>'
+              : '<span class="badge">⬜ 未开始</span>';
+            return `
+              <div class="prob-item" onclick="jumpToProblem('${p.id}')">
+                <div class="prob-item-top">
+                  <span class="badge ${p.level==='T1'?'badge-green':'badge-blue'}">${p.id}</span>
+                  ${stBadge}
+                </div>
+                <div class="prob-item-title">${escHtml(p.title)}</div>
+                <div class="prob-item-sub">${escHtml(p.exam)} · 建议 ${p.timeLimitMin}m</div>
+                <div style="font-size:12px;color:var(--primary);margin-top:6px;">点此专攻 →</div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+/* ==================== TAB 5: GRAMMAR & TEMPLATES ==================== */
+function renderTemplatesTab() {
+  document.getElementById('grammarContainer').innerHTML = DATA.grammarCards.map((g, i) => `
+    <div class="section-box" style="margin:0;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;">
+        <strong style="font-size:15px;">${escHtml(g.title)}</strong>
+        <span class="badge badge-amber">${escHtml(g.badge)}</span>
+      </div>
+      <p style="font-size:13px;color:var(--text-muted);margin-bottom:8px;">${escHtml(g.intro)}</p>
+      ${renderCodeBlock(g.code, '极简用法（直接套用）', 'gram_' + i)}
+      <div style="font-size:12.5px;color:var(--green);font-weight:600;margin-top:6px;">✅ ${escHtml(g.tip)}</div>
+    </div>
+  `).join('');
+
+  document.getElementById('templatesContainer').innerHTML = DATA.templates.map((t, i) => `
+    <div class="section-box" style="margin:0;">
+      <strong style="font-size:15px;color:var(--primary);">${escHtml(t.title)}</strong>
+      <div style="font-size:12.5px;color:var(--text-muted);margin:4px 0 8px;">📌 适用信号：${escHtml(t.when)}</div>
+      ${renderCodeBlock(t.code, '平铺 main() 模板', 'tpl_' + i)}
+    </div>
+  `).join('');
+
+  document.getElementById('examChecklistEl').innerHTML = DATA.examChecklist.map((item, idx) => {
+    const chk = !!state.examChecks[idx];
+    return `<li>
+      <input type="checkbox" id="exchk_${idx}" ${chk ? 'checked' : ''} onchange="state.examChecks[${idx}]=this.checked; saveState(); renderTemplatesTab();" />
+      <label for="exchk_${idx}" style="cursor:pointer;${chk ? 'text-decoration:line-through;opacity:0.6;' : ''}">${escHtml(item)}</label>
+    </li>`;
+  }).join('');
+}
+
+/* ==================== TAB 6: COACH & REPORT ==================== */
+function buildReportText() {
+  const s = calcStats();
+  const usedSec = (10 * 3600) - state.totalSecLeft;
+  const weakProbs = DATA.problems.filter(p => (state.probStatus[p.id] || 'todo') !== 'ac');
+  const bruteProbs = DATA.problems.filter(p => state.probStatus[p.id] === 'brute');
+  const slowCards = DATA.flashcards.filter(c => state.fcMastery[c.id] === 'slow');
+
+  let txt = `【CCF 200分 10小时冲刺 · 阶段进度汇报】\n`;
+  txt += `- 已用备考时间：${fmtHMS(usedSec)}（剩余 ${fmtHMS(state.totalSecLeft)}）\n`;
+  txt += `- 真题拿下进度：${s.totalAc}/20 题（T1: ${s.t1Ac}/6，T2满分: ${s.t2Ac}/14，T2仅会暴力: ${s.t2Brute}）\n`;
+  txt += `- 条件反射闪卡：秒反应 ${s.fcFast}/${DATA.flashcards.length} 张\n`;
+  txt += `- 当前预估分数：${s.estScore}/200 分\n`;
+  if (bruteProbs.length) {
+    txt += `- 目前仅会暴力、需要重点帮我打通优化的题：${bruteProbs.map(p => p.id + '《' + p.title + '》').join('、')}\n`;
+  }
+  if (slowCards.length) {
+    txt += `- 闪卡中反应慢/答错的考点：${slowCards.map(c => c.source).join('、')}\n`;
+  }
+  if (weakProbs.length && weakProbs.length <= 12) {
+    txt += `- 尚未完全拿下的题：${weakProbs.map(p => p.id + p.title).join('、')}\n`;
+  }
+  txt += `\n请教练立刻根据我上面的进度：① 现场给我出 3 道“看题干 30 秒秒判考点”的抽查题；② 督促并告诉我接下来 1 小时具体该死磕哪几道题！`;
+  return txt;
+}
+
+function renderCoachCenter() {
+  const s = calcStats();
+  const usedSec = (10 * 3600) - state.totalSecLeft;
+  document.getElementById('coachMetrics').innerHTML = `
+    <div class="card" style="text-align:center;">
+      <div style="font-size:13px;color:var(--text-light);">当前预估得分</div>
+      <div style="font-size:32px;font-weight:900;color:var(--green);">${s.estScore} <span style="font-size:16px;color:var(--text-light);">/ 200</span></div>
+      <div style="font-size:12.5px;color:var(--text-muted);">T1 预估 ${s.estT1} 分 · T2 预估 ${s.estT2} 分</div>
+    </div>
+    <div class="card" style="text-align:center;">
+      <div style="font-size:13px;color:var(--text-light);">真题 & 条件反射进度</div>
+      <div style="font-size:32px;font-weight:900;color:var(--primary);">${s.totalAc} <span style="font-size:16px;color:var(--text-light);">/ 20 题</span></div>
+      <div style="font-size:12.5px;color:var(--text-muted);">闪卡秒反应 ${s.fcFast} / ${DATA.flashcards.length} 张</div>
+    </div>
+    <div class="card" style="text-align:center;">
+      <div style="font-size:13px;color:var(--text-light);">已投入冲刺时长</div>
+      <div class="mono" style="font-size:30px;font-weight:900;color:var(--amber);">${fmtHMS(usedSec)}</div>
+      <div style="font-size:12.5px;color:var(--text-muted);">剩余 ${fmtHMS(state.totalSecLeft)}</div>
+    </div>
+  `;
+
+  const weakProbs = DATA.problems.filter(p => (state.probStatus[p.id] || 'todo') !== 'ac');
+  const slowCards = DATA.flashcards.filter(c => state.fcMastery[c.id] === 'slow');
+  let weakHtml = '';
+  if (slowCards.length) {
+    weakHtml += '<div style="margin-bottom:12px;"><strong style="color:var(--red);">🐢 反应慢的反射卡（优先重刷）：</strong><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;">' +
+      slowCards.map(c => `<span class="badge badge-red">${escHtml(c.source)}</span>`).join('') + '</div></div>';
+  }
+  if (weakProbs.length) {
+    weakHtml += '<div><strong>📌 尚未拿满分的真题（点题名直接攻克）：</strong><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;">' +
+      weakProbs.map(p => {
+        const isBrute = state.probStatus[p.id] === 'brute';
+        return `<button class="btn btn-sm ${isBrute ? 'btn-amber' : ''}" onclick="jumpToProblem('${p.id}')">${isBrute ? '🛡️ ' : ''}${p.id} ${escHtml(p.title)}</button>`;
+      }).join('') + '</div></div>';
+  } else {
+    weakHtml = '<div class="badge badge-green" style="font-size:14px;padding:10px 14px;">🎉 20 道核心真题已全部拿下！请保持手感，上考场稳拿 200 分！</div>';
+  }
+  document.getElementById('weakListEl').innerHTML = weakHtml;
+  document.getElementById('coachReportPreview').value = buildReportText();
+}
+
+function copyReportText() {
+  copyText(buildReportText(), '📋 阶段汇报已复制！快粘贴回对话框让教练抽查！');
+}
+
+function openReportModal() {
+  const txt = buildReportText();
+  openModal('📋 阶段学习汇报（复制发给教练验收抽查）', `
+    <p style="font-size:13px;color:var(--text-muted);margin-bottom:10px;">点下方按钮复制，直接粘贴回对话框发给我，我立刻抽查你的条件反射并安排下一小时重点！</p>
+    <textarea class="note-area mono" style="min-height:200px;" readonly>${escHtml(txt)}</textarea>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;">
+      <button class="btn" onclick="closeModal()">关闭</button>
+      <button class="btn btn-green" onclick="copyReportText(); closeModal();">📋 一键复制汇报</button>
+    </div>
+  `);
+}
+
+function openModal(title, bodyHtml) {
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalBody').innerHTML = bodyHtml;
+  document.getElementById('modalMask').classList.add('open');
+}
+function closeModal() {
+  document.getElementById('modalMask').classList.remove('open');
+}
+
+function resetAllProgress() {
+  if (!confirm('确定清空所有勾选进度、笔记和计时吗？')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  state = loadState();
+  if (totalInterval) { clearInterval(totalInterval); totalInterval = null; }
+  if (pomoInterval) { clearInterval(pomoInterval); pomoInterval = null; }
+  initApp();
+  showToast('已重置全部学习进度');
+}
+
+function initApp() {
+  document.body.classList.toggle('dark', !!state.dark);
+  document.getElementById('themeBtn').textContent = state.dark ? '☀️' : '🌙';
+  updateTimerDisplays();
+  refreshHeaderStats();
+  renderPrincipleTab();
+  renderProbList();
+  renderProbDetail(state.selectedProbId);
+  renderTemplatesTab();
+  renderFlashcard();
+  stopFcTimer(); // only run 30s card timer when on reflex tab
+}
+
+initApp();
+</script>
+</body>
+</html>
