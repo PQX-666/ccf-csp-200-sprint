@@ -1,4 +1,10 @@
-# CCF CSP 200分 · 10小时极速冲刺系统
+# CCF CSP 200 分冲刺
+
+围绕前两题安排 10 小时练习，配有真题、限时训练与 C++ 语法卡。
+
+[在线使用](https://pqx-666.github.io/ccf-csp-200-sprint/) · [全部作品](https://pqx-666.github.io/) · [作者主页](https://github.com/PQX-666)
+
+---
 
 面向 CCF CSP 认证考试（目标 200 分：T1 满分 + T2 满分）的 10 小时系统性复习工具。
 
